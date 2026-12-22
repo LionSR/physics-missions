@@ -1,0 +1,129 @@
+# Written by scripts/check.py. Edit missions/ and problems/ instead.
+title: 'Physics missions: open problems and reproductions'
+kind: research
+summary: Open problems in physics, and published results to check again in Lean, in numbers or against
+  an experiment. Anyone can submit, alone or with an AI agent.
+skill: AGENTS.md
+queue_url: https://github.com/LionSR/physics-missions/tree/main/missions
+protocol_url: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
+contribute_url: https://github.com/LionSR/physics-missions#submit
+prompt: Read AGENTS.md and PROTOCOL.md in https://github.com/LionSR/physics-missions, pick one task from
+  missions/ and do it. Ask me before you submit or publish anything.
+tasks:
+- id: syk-residual-entropy
+  title: Zero-temperature entropy of the SYK model
+  kind: open problem
+  group: The SYK model
+  url: https://github.com/LionSR/physics-missions/blob/main/problems/syk-residual-entropy.yaml
+  summary: 'Take the number of Majorana fermions to infinity first and the temperature to zero second.
+    Prove that the entropy per fermion has a limit, and find its value for each even q of 4 or more. Done
+    when: A proof that the limit exists and has the stated value, for q = 4 at least.'
+- id: syk-two-point
+  title: Two-point function of the SYK model at low temperature
+  kind: open problem
+  group: The SYK model
+  url: https://github.com/LionSR/physics-missions/blob/main/problems/syk-two-point.yaml
+  summary: 'Prove that the large-N two-point function approaches the conformal form as the temperature
+    drops, for each even q of 4 or more. Done when: A proof with an error bound, for q = 4 at least.'
+- id: syk-chaos-exponent
+  title: Chaos exponent of the SYK model at every temperature
+  kind: open problem
+  group: The SYK model
+  url: https://github.com/LionSR/physics-missions/blob/main/problems/syk-chaos-exponent.yaml
+  summary: 'Find the growth rate of the out-of-time-order correlator at large N for each fixed temperature,
+    and prove it. Done when: A proof for q = 4 at every fixed temperature.'
+- id: syk-level-statistics
+  title: Level statistics of the SYK model
+  kind: open problem
+  group: The SYK model
+  url: https://github.com/LionSR/physics-missions/blob/main/problems/syk-level-statistics.yaml
+  summary: 'Prove that neighbouring energy levels follow the random-matrix statistics of their symmetry
+    class as N grows. Done when: A proof for q = 4 in at least one symmetry class.'
+- id: syk-free-energy
+  title: Free energy at every temperature
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2607.18998
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Prove the free-energy limit in Lean. Done when: Lean accepts the theorem for q = 4 with no
+    extra assumptions.'
+- id: syk-clt
+  title: Fluctuations of the free energy at high temperature
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2610.18440
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Prove the one input that the authors'' Lean project still assumes. Done when: The theorem
+    holds in Lean without that assumption.'
+- id: syk-mixing
+  title: Fast preparation of a thermal state
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2610.05953
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Read the Lean proof on Prove2Me. Confirm that it is complete and states the paper''s theorem.
+    Done when: A written check that says yes, or names the gap.'
+- id: syk-ground-state
+  title: Ground-state energy
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2607.27185
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Prove the ground-state energy bound in Lean. Done when: Lean accepts the main theorem with
+    no extra assumptions.'
+- id: syk-density
+  title: Density of energy levels
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2608.03771
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Prove the local law for the spectrum in Lean. Done when: Lean accepts the main theorem with
+    no extra assumptions.'
+- id: syk-eigenvectors
+  title: Spread of the eigenvectors
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2609.35024
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Prove the delocalization theorem in Lean. Done when: Lean accepts the main theorem with no
+    extra assumptions.'
+- id: syk-spectrum
+  title: Spectrum and thermodynamics
+  kind: numerical
+  group: The SYK model
+  paper: arxiv/1610.03816
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Compute the spectral density and the low-temperature thermodynamics again. Done when: Every
+    numerical figure is compared, at the sizes in the paper or at a stated smaller size.'
+- id: syk-form-factor
+  title: Spectral form factor
+  kind: numerical
+  group: The SYK model
+  paper: arxiv/1611.04650
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Compute the form factor again for several N. Done when: Every SYK figure is compared, at the
+    sizes in the paper or at a stated smaller size.'
+- id: syk-chaos
+  title: Two-point functions and chaos growth
+  kind: numerical
+  group: The SYK model
+  paper: arxiv/2002.05725
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Compute the correlators and the growth rates again. Done when: Both are compared at each temperature
+    in the paper, with the largest N stated.'
+- id: syk-trapped-ions
+  title: Sparse SYK with 24 Majoranas on trapped ions
+  kind: experimental
+  group: The SYK model
+  paper: arxiv/2507.07530
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Compare the measured time evolution with the exact answer for the same couplings. Done when:
+    Every measured point has a prediction and a difference with error bars.'
+- id: syk-superconducting
+  title: Entanglement growth on superconducting qubits
+  kind: experimental
+  group: The SYK model
+  paper: arxiv/2503.18580
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Compare the measured entanglement entropy with the exact answer for the same couplings. Done
+    when: Every measured point has a prediction and a difference with error bars.'

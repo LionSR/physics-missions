@@ -1,0 +1,16 @@
+reproductions:
+  - paper: arxiv/0000.00000     # the paper you reproduced
+    version: v1
+    kind: numerical             # formal, numerical or experimental
+    outcome: partial            # reproduced, partial, discrepancy or failed
+    coverage: Fig. 0
+    compute: ""                 # for example 2 hours on one GPU
+    ai:                         # or "ai: none"
+      - model: <exact name and version>
+        agent: <the program it ran in>
+        did: <what the AI did>
+    claims:
+      - target: Fig. 0
+        outcome: partial
+        evidence: data/README.md
+        limits: Not written yet.
