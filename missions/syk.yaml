@@ -2,13 +2,19 @@ title: The SYK model
 goal: >-
   Build a library for the Sachdev-Ye-Kitaev model by reproducing papers, then use it to solve open problems.
 note: Draft list, based on the abstracts and parts of the papers. No expert has reviewed it.
-library: lib/syk
+library: https://github.com/LionSR/sykx
+# Read these first. The basic parts of the library follow them.
+foundations:
+  - {paper: arxiv/1711.08482, covers: "The model, the large-N equations and the large-q limit."}
+  - {paper: arxiv/2002.12187, covers: "Two- and four-point functions, with full derivations."}
+  - {paper: arxiv/2507.07195, covers: "A textbook from the side of condensed matter, with real time and transport."}
+  - {paper: arxiv/2407.09396, covers: "The double-scaled limit."}
 conventions:
   - Even interaction order q of 4 or more. q = 2 is only a test case.
   - >-
-    The library uses the normalization of arXiv:1604.07818. The Majorana operators satisfy {psi_i, psi_j} = delta_ij
-    and the couplings have variance J^2 (q-1)! / N^(q-1). Each reproduction states how the paper differs.
-  - Fock spaces and time evolution come from gaussianx. Improvements that are not specific to SYK go there.
+    The normalization is that of arXiv:1604.07818: {psi_i, psi_j} = delta_ij and couplings of variance
+    J^2 (q-1)! / N^(q-1). NOTATION.md in the library has the factor for each paper below.
+  - Time evolution comes from gaussianx. Improvements that are not specific to SYK go there.
 problems: [syk-residual-entropy, syk-two-point, syk-chaos-exponent, syk-level-statistics]
 # In order: a paper comes after the papers it uses.
 reproduce:
@@ -18,14 +24,14 @@ reproduce:
     title: Spectrum and thermodynamics
     task: Reproduce the spectral density, the level statistics and the low-temperature thermodynamics.
     done_when: Every numerical figure is compared, at the sizes in the paper or at a stated smaller size.
-    adds: The random Hamiltonian in each parity sector, its full spectrum, and averages over the couplings.
+    adds: Averages over many sets of couplings, level statistics, and thermodynamics at finite N.
   - id: syk-large-n
     paper: arxiv/1604.07818
     kind: numerical
     title: Large-N equations
     task: Solve the Schwinger-Dyson equations and reproduce the two-point functions and the chaos exponent for q = 4.
     done_when: Every numerical figure for q = 4 is compared.
-    adds: A solver for the large-N equations in imaginary and real time, and the chaos exponent from the ladder kernel.
+    adds: The large-N equations in real time, and the chaos exponent from the ladder kernel.
   - id: syk-eigenvectors
     paper: arxiv/2609.35024
     kind: formal
@@ -64,7 +70,7 @@ reproduce:
     uses: [syk-spectrum, syk-large-n]
     task: Reproduce the correlators and the chaos exponents, and compare them with the large-N equations.
     done_when: Both are compared at each temperature in the paper, with the largest N stated.
-    adds: Time evolution without storing the Hamiltonian, and out-of-time-order correlators.
+    adds: Time evolution at larger N, and out-of-time-order correlators.
   - id: syk-trapped-ions
     paper: arxiv/2507.07530
     kind: experimental

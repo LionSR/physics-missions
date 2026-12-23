@@ -71,6 +71,9 @@ def read_missions(check, problems):
         library = str(doc.get("library") or "")
         if library and not library.startswith("https://") and not (ROOT / library).is_dir():
             check.errors.append(f"{path.stem}: {library} does not exist")
+        for item in doc.get("foundations") or []:
+            check.need(f"{path.stem}: foundations", item, ["paper", "covers"])
+            check.paper(f"{path.stem}: foundations", item)
         for item in doc.get("reproduce") or []:
             where = f"{path.stem}: {item.get('id', 'item without id')}"
             check.need(where, item, ["id", "title", "task", "done_when", "adds"])

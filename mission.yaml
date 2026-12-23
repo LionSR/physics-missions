@@ -60,7 +60,7 @@ tasks:
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
   summary: 'Reproduce the spectral density, the level statistics and the low-temperature thermodynamics.
     Done when: Every numerical figure is compared, at the sizes in the paper or at a stated smaller size.'
-  adds: The random Hamiltonian in each parity sector, its full spectrum, and averages over the couplings.
+  adds: Averages over many sets of couplings, level statistics, and thermodynamics at finite N.
 - id: syk-large-n
   title: Large-N equations
   kind: numerical
@@ -69,8 +69,7 @@ tasks:
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
   summary: 'Solve the Schwinger-Dyson equations and reproduce the two-point functions and the chaos exponent
     for q = 4. Done when: Every numerical figure for q = 4 is compared.'
-  adds: A solver for the large-N equations in imaginary and real time, and the chaos exponent from the
-    ladder kernel.
+  adds: The large-N equations in real time, and the chaos exponent from the ladder kernel.
 - id: syk-eigenvectors
   title: Spread of the eigenvectors
   kind: formal
@@ -122,7 +121,7 @@ tasks:
   uses:
   - syk-spectrum
   - syk-large-n
-  adds: Time evolution without storing the Hamiltonian, and out-of-time-order correlators.
+  adds: Time evolution at larger N, and out-of-time-order correlators.
 - id: syk-trapped-ions
   title: Sparse SYK with 24 Majoranas on trapped ions
   kind: experimental

@@ -50,7 +50,9 @@ references:
 ```yaml
 title: The SYK model
 goal: ...
-library: lib/syk          # a folder here, or the link to another repository
+library: https://github.com/LionSR/sykx   # its own repository, or a folder here
+foundations:              # lecture notes and reviews to read first
+  - {paper: arxiv/1711.08482, covers: The model and the large-N equations.}
 conventions: [...]        # so that two results can be compared
 problems: [syk-chaos-exponent]
 reproduce:                # in order: a paper comes after the papers it uses
@@ -66,12 +68,14 @@ reproduce:                # in order: a paper comes after the papers it uses
 
 ## Library
 
+- The library starts with the basic parts of the field: one set of conventions, the model and the standard formulas, taken from lecture notes or reviews and tested against known results.
+- It has one file with the conventions and the conversion for each paper.
 - A reproduction starts from the library and adds what later papers need. What only one paper needs stays with that reproduction.
 - Every addition has a test, or a proof that Lean accepts, and names the paper it comes from.
 - Extend what is there before you add a second version.
 - Check the licence before you copy code or a proof.
 - If a result in the library turns out to be wrong, open an issue that lists the reproductions that use it.
-- When a project outside this repository uses a library, move it to its own repository.
+- A library in a folder here moves to its own repository when a project outside uses it.
 - When the library makes a new paper or problem possible, add it to the mission.
 
 ## Reproduction
