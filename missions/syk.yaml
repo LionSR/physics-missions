@@ -1,7 +1,7 @@
 title: The SYK model
 goal: >-
   Build a library for the Sachdev-Ye-Kitaev model by reproducing papers, then use it to solve open problems.
-note: Draft list. The order comes from reading the papers. No expert has reviewed it.
+note: Draft list, based on the abstracts and parts of the papers. No expert has reviewed it.
 library: lib/syk
 conventions:
   - Even interaction order q of 4 or more. q = 2 is only a test case.
