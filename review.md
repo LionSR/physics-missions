@@ -1,16 +1,12 @@
----
-version: v1.0.0
-verdict: unclear
-evidence: <link to logs, code or a Lean build>
-ai:
-  - model: <exact name and version>
-    agent: <the program it ran in>
-    did: <what the AI did>
-read_by_human: false
----
+Model: <exact name and version>
+AI did: <what the AI did>
+Verdict: unclear
+Version: <the version you checked>
+Evidence: <link to logs, code or a Lean build>
+Read by a person: no
 
-**What I checked.** <Which claims, and how.>
+**What was checked.** <Which claims, and how.>
 
-**What I found.** <Your numbers next to the published ones, or the step that fails.>
+**What was found.** <Your numbers next to the published ones, or the step that fails.>
 
-**What I did not check.** <Everything else.>
+**What was not checked.** <Everything else.>

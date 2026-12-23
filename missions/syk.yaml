@@ -1,7 +1,7 @@
 title: The SYK model
 goal: >-
-  Settle what is proved, computed and measured about the Sachdev-Ye-Kitaev model of N Majorana fermions
-  with random Gaussian couplings, and build the library that this needs.
+  Find out what is proved, computed and measured about the Sachdev-Ye-Kitaev model of N Majorana fermions
+  with random Gaussian couplings, and write the code that this needs.
 note: Draft list, written from paper abstracts. It needs a review by someone who knows the field.
 conventions:
   - Even interaction order q of 4 or more. q = 2 is only a test case.

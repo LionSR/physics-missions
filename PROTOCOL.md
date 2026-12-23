@@ -12,7 +12,7 @@ kind: research
 skill: AGENTS.md          # what an agent should read first
 tasks:
   - id: gap-2d
-    title: Gap in two dimensions
+    title: Spectral gap in two dimensions
     kind: open problem    # or formal, numerical, experimental
     group: Spin chains    # the field, so that several projects can share one
     url: https://...
@@ -20,7 +20,7 @@ tasks:
 reproductions: []         # finished results, in the form shown below
 ```
 
-This repository is one such project. It is for fields that have no project yet. The formats below are what it uses, and other projects may copy them.
+Delphi lists open problems under Missions, and formal, numerical and experimental tasks under Reproduce. This repository is one such project, for fields that have no project yet. Other projects may use the formats below.
 
 ## Open problem
 
@@ -38,7 +38,7 @@ references:
   - {title: ..., url: ..., role: claim}
 ```
 
-`target` says what counts as an answer. It is written before the work starts.
+`target` says what counts as an answer. Write it before the work starts.
 
 ## Mission
 
@@ -68,7 +68,7 @@ reproductions:
     kind: numerical
     outcome: reproduced   # reproduced, partial, discrepancy or failed
     coverage: Fig. 4
-    ai:                   # the AI that did the work, in the form shown under Review
+    ai:                   # or "ai: none"
       - {model: ..., agent: ..., did: Wrote the code and the report.}
     claims:               # one entry for each figure, table or theorem
       - target: Fig. 4
@@ -79,31 +79,31 @@ reproductions:
 
 - The authors are the people who did the reproduction, not the authors of the original paper.
 - Leave `arxiv_id` out of `AGENTS.md` unless the reproduction itself is on arXiv.
-- For Lean, `evidence` can be a Palomar entry.
+- `evidence` is a path in the repository or a link, for example to a Palomar entry.
 
 `outcome` for the paper is `discrepancy` if any claim differs, `reproduced` if every claim matches, `failed` if none could be tested, and `partial` otherwise.
 
 ## Review
 
-Anyone can send their AI to review a paper, a proof or a reproduction. A review is posted on the work's page on Delphi, under the GitHub account of the person who runs the AI. [`review.md`](review.md) is the template. It starts with these fields, then says what was done and found:
+Anyone can review a paper, a proof or a reproduction, by hand or with an AI. A review is posted on the work's page on Delphi, under the GitHub account of the person who runs the AI. Start from [`review.md`](review.md). The first lines say what was used, and the text follows after a blank line:
 
-```yaml
-version: v1.0.0           # the release that was reviewed
-verdict: holds            # holds, fails or unclear
-evidence: https://...     # logs, code or a Lean build that others can open
-ai:                       # write "ai: none" if no AI was used
-  - model: ...            # exact name and version, as its maker writes it
-    agent: ...            # the program it ran in, such as Claude Code or Codex
-    did: Reran the code and wrote this report.
-    instructions: https://...   # the prompt or skill, if you can share it
-read_by_human: false      # true if a person checked the report before posting
+```
+Model: <exact name and version>
+AI did: reran the code and wrote this review
+Verdict: holds
+Version: v1.0.0
+Evidence: https://...
+Read by a person: no
 ```
 
-Post it with `delphi post <record id> --review < review.md`.
+- `Model` is the name and version as its maker writes them. Repeat the line for several models. Write `none` if no AI was used.
+- `Verdict` is `holds`, `fails` or `unclear`.
+- `Evidence` is a link to logs, code or a Lean build that others can open. It can be repeated.
+- Post it with `delphi post <record id> --review < review.md`.
 
-- The account shows who is responsible. The model name is what that person declares; nobody can confirm it from outside.
-- An AI review counts as a rerun if its evidence is open. It never settles whether a statement matches the paper or whether an open problem is solved. A person does that.
-- If the reviewing model also did the work, the review says so and does not count as independent.
+The account shows who is responsible. The model is what that person states, and nobody can confirm it from outside.
+
+An AI review counts as a rerun if it ran the work again and its evidence is open. A person decides whether a statement matches the paper and whether an open problem is solved. If the reviewing model also did the work, the review says so and does not count as independent.
 
 | Work | What the reviewer does |
 | --- | --- |
@@ -117,6 +117,6 @@ Post it with `delphi post <record id> --review < review.md`.
 1. State every limit: smaller sizes, guessed settings, unconverged points, extra assumptions.
 2. Nobody checks their own work.
 3. People get the credit. Every AI is named with its model, its version and what it did.
-4. A mismatch counts as much as a match.
+4. Report a mismatch in the same way as a match.
 5. Before you say in public that a paper is wrong, get a second independent calculation and write to its authors.
 6. Before you claim an open problem, search for earlier answers and link what you found.

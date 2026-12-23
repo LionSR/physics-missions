@@ -2,8 +2,8 @@
 
 Open problems and reproductions in physics. Anyone can submit, alone or with an AI agent.
 
-- **Open problems:** nobody has a checked answer yet. [CertifiedGaps](https://github.com/LionSR/CertifiedGaps) is the example to follow.
-- **Reproductions:** a published result, checked again in Lean, in numbers or against an experiment. [gaussianx](https://github.com/LionSR/gaussianx) is the example to follow.
+- **Open problems:** nobody has a checked answer yet. Example: [CertifiedGaps](https://github.com/LionSR/CertifiedGaps).
+- **Reproductions:** a published result, checked again in Lean, in numbers or against an experiment. Example: [gaussianx](https://github.com/LionSR/gaussianx).
 
 The first mission is the [SYK model](missions/syk.yaml).
 
@@ -17,7 +17,7 @@ The first mission is the [SYK model](missions/syk.yaml).
 | A project of your own | Its repository, with a `mission.yaml`. See [Connect a project](PROTOCOL.md#connect-a-project). |
 | A new problem, a tool or a fix | A pull request |
 
-You don't need to reserve anything. The format and the rules fit on [one page](PROTOCOL.md).
+Tasks are not reserved. The formats and rules are in [PROTOCOL.md](PROTOCOL.md).
 
 ## Libraries
 

@@ -15,6 +15,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 KINDS = {"formal", "numerical", "experimental"}
 OUTCOMES = {"reproduced", "partial", "discrepancy", "failed"}
+REVIEW_LINES = ["model", "ai did", "verdict", "version", "evidence", "read by a person"]
 RECORD = re.compile(r"^[a-z0-9-]+/\S+$")
 PLACEHOLDER = re.compile(r"<[A-Za-z][^<>\n/]* [^<>\n]*>")
 APP_FILES = ["AGENTS.md", "README.md", "LICENSE", "paper", "reproduction.yaml"]
@@ -96,14 +97,29 @@ def read_ai(check, where, doc):
 
 
 def read_review(check, path):
-    text = path.read_text(encoding="utf-8")
-    front = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
-    doc = yaml.safe_load(front[1]) if front else {}
-    check.need(path.name, doc, ["version", "evidence"])
-    check.one_of(path.name, doc, "verdict", {"holds", "fails", "unclear"})
-    check.one_of(path.name, doc, "read_by_human", {True, False})
-    read_ai(check, path.name, doc)
-    if PLACEHOLDER.search(text):
+    """The lines a review starts with, as Delphi reads them."""
+    head, _, text = path.read_text(encoding="utf-8").partition("\n\n")
+    given = {}
+    for line in head.splitlines():
+        name, colon, value = line.partition(":")
+        if not colon or name.lower() not in REVIEW_LINES:
+            check.errors.append(f"{path.name}: {line!r} is not one of the first lines of a review")
+            continue
+        given.setdefault(name.lower(), []).append(value.strip())
+    check.need(path.name, given, REVIEW_LINES[:-1] if given.get("model") != ["none"] else ["verdict", "version", "evidence"])
+    check.errors += [f"{path.name}: {name} is given twice" for name in given if name not in ("model", "evidence") and len(given[name]) > 1]
+    for model in given.get("model", []):
+        if model != "none" and not re.search(r"\d", model):
+            check.errors.append(f"{path.name}: give the version of {model}")
+    for link in given.get("evidence", []):
+        if not re.match(r"https?://\S+$", link):
+            check.errors.append(f"{path.name}: evidence is not a link: {link}")
+    first = {name: values[0].lower() for name, values in given.items()}
+    check.one_of(path.name, first, "verdict", {"holds", "fails", "unclear"})
+    check.one_of(path.name, first, "read by a person", {"yes", "no"})
+    if not text.strip():
+        check.errors.append(f"{path.name}: the review has no text")
+    if PLACEHOLDER.search(f"{head}\n{text}"):
         check.errors.append(f"{path.name}: replace the text in <angle brackets>")
 
 
@@ -153,7 +169,7 @@ def read_reproduction(check, folder):
             if claim.get("outcome") != "reproduced":
                 check.need(at, claim, ["limits"])
             evidence = str(claim.get("evidence") or "").split("#")[0]
-            if not evidence.startswith(("https://", "palomar/", "app/")) and not (folder / evidence).exists():
+            if not evidence.startswith("https://") and not (folder / evidence).exists():
                 check.errors.append(f"{at}: {evidence} does not exist")
         if claims and entry.get("outcome") != (expected := overall({claim.get("outcome") for claim in claims})):
             check.errors.append(f"{where}: the claims add up to {expected}, not {entry.get('outcome')}")
