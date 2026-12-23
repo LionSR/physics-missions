@@ -5,6 +5,7 @@ status: open
 claimed_solved: true
 target: A proof with an error bound, for q = 4 at least.
 verification: expert
+uses: [syk-large-n, syk-free-energy]
 checked: 2026-12-22
 evidence: Search of paper abstracts on Delphi. No expert has reviewed this entry.
 references:

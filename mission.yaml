@@ -1,8 +1,8 @@
 # Written by scripts/check.py. Edit missions/ and problems/ instead.
-title: 'Physics missions: open problems and reproductions'
+title: Physics missions
 kind: research
-summary: Open problems in physics, and published results to check again in Lean, in numbers or against
-  an experiment. Anyone can submit, alone or with an AI agent.
+summary: Each mission reproduces papers, collects the shared code and proofs in a library, and uses the
+  library to solve open problems. The first mission is the SYK model.
 skill: AGENTS.md
 queue_url: https://github.com/LionSR/physics-missions/tree/main/missions
 protocol_url: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
@@ -18,6 +18,9 @@ tasks:
   summary: 'Take the number of Majorana fermions to infinity first and the temperature to zero second.
     Prove that the entropy per fermion has a limit, and find its value for each even q of 4 or more. Done
     when: A proof that the limit exists and has the stated value, for q = 4 at least.'
+  uses:
+  - syk-large-n
+  - syk-free-energy
 - id: syk-two-point
   title: Two-point function of the SYK model at low temperature
   kind: open problem
@@ -25,6 +28,9 @@ tasks:
   url: https://github.com/LionSR/physics-missions/blob/main/problems/syk-two-point.yaml
   summary: 'Prove that the large-N two-point function approaches the conformal form as the temperature
     drops, for each even q of 4 or more. Done when: A proof with an error bound, for q = 4 at least.'
+  uses:
+  - syk-large-n
+  - syk-free-energy
 - id: syk-chaos-exponent
   title: Chaos exponent of the SYK model at every temperature
   kind: open problem
@@ -32,85 +38,91 @@ tasks:
   url: https://github.com/LionSR/physics-missions/blob/main/problems/syk-chaos-exponent.yaml
   summary: 'Find the growth rate of the out-of-time-order correlator at large N for each fixed temperature,
     and prove it. Done when: A proof for q = 4 at every fixed temperature.'
+  uses:
+  - syk-large-n
+  - syk-chaos
+  - syk-free-energy
 - id: syk-level-statistics
   title: Level statistics of the SYK model
   kind: open problem
   group: The SYK model
   url: https://github.com/LionSR/physics-missions/blob/main/problems/syk-level-statistics.yaml
-  summary: 'Prove that neighbouring energy levels follow the random-matrix statistics of their symmetry
+  summary: 'Prove that neighboring energy levels follow the random-matrix statistics of their symmetry
     class as N grows. Done when: A proof for q = 4 in at least one symmetry class.'
-- id: syk-free-energy
-  title: Free energy at every temperature
-  kind: formal
-  group: The SYK model
-  paper: arxiv/2607.18998
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Prove the free-energy limit in Lean. Done when: Lean accepts the theorem for q = 4 with no
-    extra assumptions.'
-- id: syk-clt
-  title: Fluctuations of the free energy at high temperature
-  kind: formal
-  group: The SYK model
-  paper: arxiv/2610.18440
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Prove the one input that the authors'' Lean project still assumes. Done when: The theorem
-    holds in Lean without that assumption.'
-- id: syk-mixing
-  title: Fast preparation of a thermal state
-  kind: formal
-  group: The SYK model
-  paper: arxiv/2610.05953
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Read the Lean proof on Prove2Me. Confirm that it is complete and states the paper''s theorem.
-    Done when: A written check that says yes, or names the gap.'
-- id: syk-ground-state
-  title: Ground-state energy
-  kind: formal
-  group: The SYK model
-  paper: arxiv/2607.27185
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Prove the ground-state energy bound in Lean. Done when: Lean accepts the main theorem with
-    no extra assumptions.'
-- id: syk-density
-  title: Density of energy levels
-  kind: formal
-  group: The SYK model
-  paper: arxiv/2608.03771
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Prove the local law for the spectrum in Lean. Done when: Lean accepts the main theorem with
-    no extra assumptions.'
-- id: syk-eigenvectors
-  title: Spread of the eigenvectors
-  kind: formal
-  group: The SYK model
-  paper: arxiv/2609.35024
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Prove the delocalization theorem in Lean. Done when: Lean accepts the main theorem with no
-    extra assumptions.'
+  uses:
+  - syk-form-factor
+  - syk-density
 - id: syk-spectrum
   title: Spectrum and thermodynamics
   kind: numerical
   group: The SYK model
   paper: arxiv/1610.03816
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Compute the spectral density and the low-temperature thermodynamics again. Done when: Every
-    numerical figure is compared, at the sizes in the paper or at a stated smaller size.'
+  summary: 'Reproduce the spectral density, the level statistics and the low-temperature thermodynamics.
+    Done when: Every numerical figure is compared, at the sizes in the paper or at a stated smaller size.'
+  adds: The random Hamiltonian in each parity sector, its full spectrum, and averages over the couplings.
+- id: syk-large-n
+  title: Large-N equations
+  kind: numerical
+  group: The SYK model
+  paper: arxiv/1604.07818
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Solve the Schwinger-Dyson equations and reproduce the two-point functions and the chaos exponent
+    for q = 4. Done when: Every numerical figure for q = 4 is compared.'
+  adds: A solver for the large-N equations in imaginary and real time, and the chaos exponent from the
+    ladder kernel.
+- id: syk-eigenvectors
+  title: Spread of the eigenvectors
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2609.35024
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Prove the delocalization theorem in Lean. The proof is short and elementary. Done when: Lean
+    accepts the main theorem with no extra assumptions.'
+  adds: The Majorana matrices, the random Hamiltonian and its symmetries in Lean.
+- id: syk-mixing
+  title: Fast preparation of a thermal state
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2610.05953
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Review the Lean proof on Prove2Me. Check that it is complete and that its statement matches
+    the paper. Done when: A written review that confirms the proof or identifies the gap.'
+  adds: The lemmas about thermal states that other proofs can reuse, if the licence allows it.
 - id: syk-form-factor
   title: Spectral form factor
   kind: numerical
   group: The SYK model
   paper: arxiv/1611.04650
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Compute the form factor again for several N. Done when: Every SYK figure is compared, at the
-    sizes in the paper or at a stated smaller size.'
+  summary: 'Reproduce the form factor and the late-time two-point functions for several N. Done when:
+    Every SYK figure is compared, at the sizes in the paper or at a stated smaller size.'
+  uses:
+  - syk-spectrum
+  adds: The form factor and its random-matrix prediction in each symmetry class.
+- id: syk-superconducting
+  title: Entanglement growth on superconducting qubits
+  kind: experimental
+  group: The SYK model
+  paper: arxiv/2503.18580
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Compare the measured entanglement entropy for N = 6 with the exact answer for the same couplings.
+    Done when: Every measured point has a prediction and a difference with error bars.'
+  uses:
+  - syk-spectrum
+  adds: Entanglement entropy, and a format for measured data.
 - id: syk-chaos
-  title: Two-point functions and chaos growth
+  title: Two-point functions and chaos at finite N
   kind: numerical
   group: The SYK model
   paper: arxiv/2002.05725
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Compute the correlators and the growth rates again. Done when: Both are compared at each temperature
-    in the paper, with the largest N stated.'
+  summary: 'Reproduce the correlators and the chaos exponents, and compare them with the large-N equations.
+    Done when: Both are compared at each temperature in the paper, with the largest N stated.'
+  uses:
+  - syk-spectrum
+  - syk-large-n
+  adds: Time evolution without storing the Hamiltonian, and out-of-time-order correlators.
 - id: syk-trapped-ions
   title: Sparse SYK with 24 Majoranas on trapped ions
   kind: experimental
@@ -119,11 +131,51 @@ tasks:
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
   summary: 'Compare the measured time evolution with the exact answer for the same couplings. Done when:
     Every measured point has a prediction and a difference with error bars.'
-- id: syk-superconducting
-  title: Entanglement growth on superconducting qubits
-  kind: experimental
+  uses:
+  - syk-chaos
+  - syk-superconducting
+  adds: The sparse model.
+- id: syk-free-energy
+  title: Free energy at every temperature
+  kind: formal
   group: The SYK model
-  paper: arxiv/2503.18580
+  paper: arxiv/2607.18998
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Compare the measured entanglement entropy with the exact answer for the same couplings. Done
-    when: Every measured point has a prediction and a difference with error bars.'
+  summary: 'Prove in Lean that the free energy converges to the Schwinger-Dyson formula. Done when: Lean
+    accepts the theorem for q = 4 with no extra assumptions.'
+  uses:
+  - syk-eigenvectors
+  adds: The Schwinger-Dyson equation and the free-energy limit in Lean.
+- id: syk-clt
+  title: Fluctuations of the free energy at high temperature
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2610.18440
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'The authors'' Lean proof assumes the free-energy limit. Replace the assumption by the theorem
+    in the library. Done when: The theorem holds in Lean without that assumption.'
+  uses:
+  - syk-free-energy
+  adds: The estimates for polynomials in the random couplings, if the licence allows it.
+- id: syk-ground-state
+  title: Ground-state energy
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2607.27185
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Prove the ground-state energy bound in Lean. Done when: Lean accepts the main theorem with
+    no extra assumptions.'
+  uses:
+  - syk-eigenvectors
+  adds: Moments of the random Hamiltonian in Lean.
+- id: syk-density
+  title: Density of energy levels
+  kind: formal
+  group: The SYK model
+  paper: arxiv/2608.03771
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Prove the local law for the spectrum in Lean. Done when: Lean accepts the main theorem with
+    no extra assumptions.'
+  uses:
+  - syk-eigenvectors
+  adds: The resolvent and the local density of levels in Lean.

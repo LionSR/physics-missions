@@ -56,6 +56,7 @@ def read_problems(check):
         check.need(path.stem, doc, ["title", "statement", "target", "checked"])
         check.one_of(path.stem, doc, "status", {"open", "partial", "solved"})
         check.one_of(path.stem, doc, "verification", {"expert", "checker", "lean"})
+        check.need(path.stem, doc, ["uses"])
         for reference in doc.get("references") or []:
             check.need(f"{path.stem}: references", reference, ["title", "url", "role"])
         problems[path.stem] = doc
@@ -66,18 +67,24 @@ def read_missions(check, problems):
     missions, seen = {}, set()
     for path in sorted((ROOT / "missions").glob("*.yaml")):
         doc = check.load(path)
-        check.need(path.stem, doc, ["title", "goal"])
-        for problem in doc.get("problems") or []:
-            if problem not in problems and not RECORD.match(problem):
-                check.errors.append(f"{path.stem}: no problem called {problem}")
+        check.need(path.stem, doc, ["title", "goal", "library", "reproduce"])
+        library = str(doc.get("library") or "")
+        if library and not library.startswith("https://") and not (ROOT / library).is_dir():
+            check.errors.append(f"{path.stem}: {library} does not exist")
         for item in doc.get("reproduce") or []:
             where = f"{path.stem}: {item.get('id', 'item without id')}"
-            check.need(where, item, ["id", "title", "task", "done_when"])
+            check.need(where, item, ["id", "title", "task", "done_when", "adds"])
             check.one_of(where, item, "kind", KINDS)
             check.paper(where, item)
             if item.get("id") in seen or item.get("id") in problems:
                 check.errors.append(f"{where}: id is used twice")
+            check.errors += [f"{where}: uses {used}, which does not come before it" for used in item.get("uses") or [] if used not in seen]
             seen.add(item.get("id"))
+        for problem in doc.get("problems") or []:
+            if problem not in problems and not RECORD.match(problem):
+                check.errors.append(f"{path.stem}: no problem called {problem}")
+            uses = problems.get(problem, {}).get("uses") or []
+            check.errors += [f"{problem}: uses {used}, which is not in the mission" for used in uses if used not in seen]
         missions[path.stem] = doc
     return missions
 
@@ -152,7 +159,7 @@ def read_reproduction(check, folder):
         check.errors.append("reproduction.yaml: lists nothing")
     for entry in entries:
         where = f"reproduction.yaml: {entry.get('paper')}"
-        check.need(where, entry, ["paper", "version", "coverage", "claims"])
+        check.need(where, entry, ["paper", "version", "coverage", "library", "claims"])
         check.one_of(where, entry, "kind", KINDS)
         check.one_of(where, entry, "outcome", OUTCOMES)
         check.paper(where, entry)
@@ -185,19 +192,20 @@ def for_delphi(repo, missions, problems):
                 tasks.append({
                     "id": key, "title": problem["title"], "kind": "open problem", "group": mission["title"],
                     "url": f"{home}/blob/main/problems/{key}.yaml",
-                    "summary": f"{problem['statement']} Done when: {problem['target']}",
+                    "summary": f"{problem['statement']} Done when: {problem['target']}", "uses": problem["uses"],
                 })
         for item in mission.get("reproduce") or []:
             tasks.append({
                 "id": item["id"], "title": item["title"], "kind": item["kind"], "group": mission["title"],
                 "paper": item["paper"], "url": f"{home}/blob/main/missions/{name}.yaml",
                 "summary": f"{item['task']} Done when: {item['done_when']}",
+                **({"uses": item["uses"]} if item.get("uses") else {}), "adds": item["adds"],
             })
     return {
-        "title": "Physics missions: open problems and reproductions",
+        "title": "Physics missions",
         "kind": "research",
-        "summary": "Open problems in physics, and published results to check again in Lean, in numbers or "
-                   "against an experiment. Anyone can submit, alone or with an AI agent.",
+        "summary": "Each mission reproduces papers, collects the shared code and proofs in a library, and uses "
+                   "the library to solve open problems. The first mission is the SYK model.",
         "skill": "AGENTS.md",
         "queue_url": f"{home}/tree/main/missions",
         "protocol_url": f"{home}/blob/main/PROTOCOL.md",

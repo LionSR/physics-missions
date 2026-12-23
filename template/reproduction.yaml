@@ -4,6 +4,7 @@ reproductions:
     kind: numerical             # formal, numerical or experimental
     outcome: partial            # reproduced, partial, discrepancy or failed
     coverage: Fig. 0
+    library: none               # the pull request that adds the reusable parts, or none
     compute: ""                 # for example 2 hours on one GPU
     ai:                         # or "ai: none"
       - model: <exact name and version>

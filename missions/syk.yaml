@@ -1,79 +1,108 @@
 title: The SYK model
 goal: >-
-  Find out what is proved, computed and measured about the Sachdev-Ye-Kitaev model of N Majorana fermions
-  with random Gaussian couplings, and write the code that this needs.
-note: Draft list, written from paper abstracts. It needs a review by someone who knows the field.
+  Build a library for the Sachdev-Ye-Kitaev model by reproducing papers, then use it to solve open problems.
+note: Draft list. The order comes from reading the papers. No expert has reviewed it.
+library: lib/syk
 conventions:
   - Even interaction order q of 4 or more. q = 2 is only a test case.
-  - Each reproduction states its normalization of the couplings and of the Majorana operators.
+  - >-
+    The library uses the normalization of arXiv:1604.07818. The Majorana operators satisfy {psi_i, psi_j} = delta_ij
+    and the couplings have variance J^2 (q-1)! / N^(q-1). Each reproduction states how the paper differs.
+  - Fock spaces and time evolution come from gaussianx. Improvements that are not specific to SYK go there.
 problems: [syk-residual-entropy, syk-two-point, syk-chaos-exponent, syk-level-statistics]
+# In order: a paper comes after the papers it uses.
 reproduce:
-  - id: syk-free-energy
-    paper: arxiv/2607.18998
-    kind: formal
-    title: Free energy at every temperature
-    task: Prove the free-energy limit in Lean.
-    done_when: Lean accepts the theorem for q = 4 with no extra assumptions.
-  - id: syk-clt
-    paper: arxiv/2610.18440
-    kind: formal
-    title: Fluctuations of the free energy at high temperature
-    task: Prove the one input that the authors' Lean project still assumes.
-    done_when: The theorem holds in Lean without that assumption.
-    start: https://github.com/TokyoProbabilityGroup/SYK_CLT
-  - id: syk-mixing
-    paper: arxiv/2610.05953
-    kind: formal
-    title: Fast preparation of a thermal state
-    task: Read the Lean proof on Prove2Me. Confirm that it is complete and states the paper's theorem.
-    done_when: A written check that says yes, or names the gap.
-    start: https://prove2.me/missions/Fast_mixing_of_the_SYK_model_at_high_temperatures
-  - id: syk-ground-state
-    paper: arxiv/2607.27185
-    kind: formal
-    title: Ground-state energy
-    task: Prove the ground-state energy bound in Lean.
-    done_when: Lean accepts the main theorem with no extra assumptions.
-  - id: syk-density
-    paper: arxiv/2608.03771
-    kind: formal
-    title: Density of energy levels
-    task: Prove the local law for the spectrum in Lean.
-    done_when: Lean accepts the main theorem with no extra assumptions.
-  - id: syk-eigenvectors
-    paper: arxiv/2609.35024
-    kind: formal
-    title: Spread of the eigenvectors
-    task: Prove the delocalization theorem in Lean.
-    done_when: Lean accepts the main theorem with no extra assumptions.
   - id: syk-spectrum
     paper: arxiv/1610.03816
     kind: numerical
     title: Spectrum and thermodynamics
-    task: Compute the spectral density and the low-temperature thermodynamics again.
+    task: Reproduce the spectral density, the level statistics and the low-temperature thermodynamics.
     done_when: Every numerical figure is compared, at the sizes in the paper or at a stated smaller size.
+    adds: The random Hamiltonian in each parity sector, its full spectrum, and averages over the couplings.
+  - id: syk-large-n
+    paper: arxiv/1604.07818
+    kind: numerical
+    title: Large-N equations
+    task: Solve the Schwinger-Dyson equations and reproduce the two-point functions and the chaos exponent for q = 4.
+    done_when: Every numerical figure for q = 4 is compared.
+    adds: A solver for the large-N equations in imaginary and real time, and the chaos exponent from the ladder kernel.
+  - id: syk-eigenvectors
+    paper: arxiv/2609.35024
+    kind: formal
+    title: Spread of the eigenvectors
+    task: Prove the delocalization theorem in Lean. The proof is short and elementary.
+    done_when: Lean accepts the main theorem with no extra assumptions.
+    adds: The Majorana matrices, the random Hamiltonian and its symmetries in Lean.
+  - id: syk-mixing
+    paper: arxiv/2610.05953
+    kind: formal
+    title: Fast preparation of a thermal state
+    task: Review the Lean proof on Prove2Me. Check that it is complete and that its statement matches the paper.
+    done_when: A written review that confirms the proof or identifies the gap.
+    adds: The lemmas about thermal states that other proofs can reuse, if the licence allows it.
+    start: https://prove2.me/missions/Fast_mixing_of_the_SYK_model_at_high_temperatures
   - id: syk-form-factor
     paper: arxiv/1611.04650
     kind: numerical
     title: Spectral form factor
-    task: Compute the form factor again for several N.
+    uses: [syk-spectrum]
+    task: Reproduce the form factor and the late-time two-point functions for several N.
     done_when: Every SYK figure is compared, at the sizes in the paper or at a stated smaller size.
-  - id: syk-chaos
-    paper: arxiv/2002.05725
-    kind: numerical
-    title: Two-point functions and chaos growth
-    task: Compute the correlators and the growth rates again.
-    done_when: Both are compared at each temperature in the paper, with the largest N stated.
-  - id: syk-trapped-ions
-    paper: arxiv/2507.07530
-    kind: experimental
-    title: Sparse SYK with 24 Majoranas on trapped ions
-    task: Compare the measured time evolution with the exact answer for the same couplings.
-    done_when: Every measured point has a prediction and a difference with error bars.
+    adds: The form factor and its random-matrix prediction in each symmetry class.
   - id: syk-superconducting
     paper: arxiv/2503.18580
     kind: experimental
     title: Entanglement growth on superconducting qubits
-    task: Compare the measured entanglement entropy with the exact answer for the same couplings.
+    uses: [syk-spectrum]
+    task: Compare the measured entanglement entropy for N = 6 with the exact answer for the same couplings.
     done_when: Every measured point has a prediction and a difference with error bars.
-libraries: [github/LionSR__gaussianx]
+    adds: Entanglement entropy, and a format for measured data.
+  - id: syk-chaos
+    paper: arxiv/2002.05725
+    kind: numerical
+    title: Two-point functions and chaos at finite N
+    uses: [syk-spectrum, syk-large-n]
+    task: Reproduce the correlators and the chaos exponents, and compare them with the large-N equations.
+    done_when: Both are compared at each temperature in the paper, with the largest N stated.
+    adds: Time evolution without storing the Hamiltonian, and out-of-time-order correlators.
+  - id: syk-trapped-ions
+    paper: arxiv/2507.07530
+    kind: experimental
+    title: Sparse SYK with 24 Majoranas on trapped ions
+    uses: [syk-chaos, syk-superconducting]
+    task: Compare the measured time evolution with the exact answer for the same couplings.
+    done_when: Every measured point has a prediction and a difference with error bars.
+    adds: The sparse model.
+  - id: syk-free-energy
+    paper: arxiv/2607.18998
+    kind: formal
+    title: Free energy at every temperature
+    uses: [syk-eigenvectors]
+    task: Prove in Lean that the free energy converges to the Schwinger-Dyson formula.
+    done_when: Lean accepts the theorem for q = 4 with no extra assumptions.
+    adds: The Schwinger-Dyson equation and the free-energy limit in Lean.
+  - id: syk-clt
+    paper: arxiv/2610.18440
+    kind: formal
+    title: Fluctuations of the free energy at high temperature
+    uses: [syk-free-energy]
+    task: The authors' Lean proof assumes the free-energy limit. Replace the assumption by the theorem in the library.
+    done_when: The theorem holds in Lean without that assumption.
+    adds: The estimates for polynomials in the random couplings, if the licence allows it.
+    start: https://github.com/TokyoProbabilityGroup/SYK_CLT
+  - id: syk-ground-state
+    paper: arxiv/2607.27185
+    kind: formal
+    title: Ground-state energy
+    uses: [syk-eigenvectors]
+    task: Prove the ground-state energy bound in Lean.
+    done_when: Lean accepts the main theorem with no extra assumptions.
+    adds: Moments of the random Hamiltonian in Lean.
+  - id: syk-density
+    paper: arxiv/2608.03771
+    kind: formal
+    title: Density of energy levels
+    uses: [syk-eigenvectors]
+    task: Prove the local law for the spectrum in Lean.
+    done_when: Lean accepts the main theorem with no extra assumptions.
+    adds: The resolvent and the local density of levels in Lean.

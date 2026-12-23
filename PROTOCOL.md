@@ -1,6 +1,6 @@
 # Mission protocol
 
-Draft 0.1. It describes an open problem, a mission, a reproduction and a review.
+Draft 0.1. A mission reproduces papers, collects the shared code and proofs in a library, and uses the library to solve open problems. This file describes the formats.
 
 ## Connect a project
 
@@ -17,6 +17,8 @@ tasks:
     group: Spin chains    # the field, so that several projects can share one
     url: https://...
     summary: What to do, and when it is done.
+    uses: [ladder-1d]     # tasks in this file to finish first
+    adds: ...             # what the task adds to the library
 reproductions: []         # finished results, in the form shown below
 ```
 
@@ -30,9 +32,10 @@ Delphi lists open problems under Missions, and formal, numerical and experimenta
 title: Chaos exponent of the SYK model at every temperature
 statement: Find the growth rate of the out-of-time-order correlator at large N, and prove it.
 status: open              # open, partial or solved
-claimed_solved: true      # someone announced an answer that nobody has checked
+claimed_solved: true      # a solution was announced but not verified
 target: A proof for q = 4 at every fixed temperature.
 verification: expert      # expert, checker (a program) or lean
+uses: [syk-large-n]       # reproductions whose code or lemmas it needs
 checked: 2026-12-22       # when somebody last looked for an answer
 references:
   - {title: ..., url: ..., role: claim}
@@ -42,20 +45,34 @@ references:
 
 ## Mission
 
-`missions/<id>.yaml`. A mission is one field: its open problems and the published results worth checking.
+`missions/<id>.yaml`. A mission covers one field: the papers to reproduce, the library they build, and the open problems.
 
 ```yaml
 title: The SYK model
 goal: ...
+library: lib/syk          # a folder here, or the link to another repository
 conventions: [...]        # so that two results can be compared
 problems: [syk-chaos-exponent]
-reproduce:
-  - paper: arxiv/2607.18998
+reproduce:                # in order: a paper comes after the papers it uses
+  - id: syk-free-energy
+    paper: arxiv/2607.18998
     kind: formal          # formal (Lean), numerical or experimental
-    task: Prove the free-energy limit in Lean.
-    done_when: Lean accepts the theorem with no extra assumptions.
-libraries: [github/LionSR__gaussianx]
+    title: Free energy at every temperature
+    uses: [syk-eigenvectors]
+    task: Prove in Lean that the free energy converges to the Schwinger-Dyson formula.
+    done_when: Lean accepts the theorem for q = 4 with no extra assumptions.
+    adds: The Schwinger-Dyson equation and the free-energy limit in Lean.
 ```
+
+## Library
+
+- A reproduction starts from the library and adds what later papers need. What only one paper needs stays with that reproduction.
+- Every addition has a test, or a proof that Lean accepts, and names the paper it comes from.
+- Extend what is there before you add a second version.
+- Check the licence before you copy code or a proof.
+- If a result in the library turns out to be wrong, open an issue that lists the reproductions that use it.
+- When a project outside this repository uses a library, move it to its own repository.
+- When the library makes a new paper or problem possible, add it to the mission.
 
 ## Reproduction
 
@@ -68,6 +85,7 @@ reproductions:
     kind: numerical
     outcome: reproduced   # reproduced, partial, discrepancy or failed
     coverage: Fig. 4
+    library: https://...  # the pull request that adds the reusable parts, or none
     ai:                   # or "ai: none"
       - {model: ..., agent: ..., did: Wrote the code and the report.}
     claims:               # one entry for each figure, table or theorem
@@ -101,7 +119,7 @@ Read by a person: no
 - `Evidence` is a link to logs, code or a Lean build that others can open. It can be repeated.
 - Post it with `delphi post <record id> --review < review.md`.
 
-The account shows who is responsible. The model is what that person states, and nobody can confirm it from outside.
+The account holder is responsible for the review. The model name is self-reported and cannot be verified.
 
 An AI review counts as a rerun if it ran the work again and its evidence is open. A person decides whether a statement matches the paper and whether an open problem is solved. If the reviewing model also did the work, the review says so and does not count as independent.
 
@@ -115,8 +133,8 @@ An AI review counts as a rerun if it ran the work again and its evidence is open
 ## Rules
 
 1. State every limit: smaller sizes, guessed settings, unconverged points, extra assumptions.
-2. Nobody checks their own work.
-3. People get the credit. Every AI is named with its model, its version and what it did.
-4. Report a mismatch in the same way as a match.
-5. Before you say in public that a paper is wrong, get a second independent calculation and write to its authors.
-6. Before you claim an open problem, search for earlier answers and link what you found.
+2. Results are checked by someone other than the author.
+3. Authors are people. Name every AI with its model, its version and what it did.
+4. Report discrepancies as well as agreements.
+5. Before you publicly report an error in a paper, get a second independent calculation and contact the authors.
+6. Before you claim a solution, search for earlier solutions and cite them.
