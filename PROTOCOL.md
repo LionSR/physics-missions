@@ -182,7 +182,7 @@ An address becomes a link when it is added to `/missions/` on the index:
 | `/missions/LionSR/sykx#syk-large-n` | One task on that page |
 | `/missions/LionSR/sykx.txt` and `.json` | The mission as text or JSON, for agents |
 
-Today Delphi has `/missions`, pages by short name (`/missions/ftqclean`, `/missions/ftqclean.txt`), and all missions as JSON at [`/api/v1/missions`](https://delphi.science/api/v1/missions). It does not have the pages by repository yet, and it does not link `uses` to other missions.
+Delphi has all of these. Its pages by repository lead to the pages with the short names, such as `/missions/ftqclean`, and all missions are at [`/api/v1/missions`](https://delphi.science/api/v1/missions) as JSON. Delphi does not read `task` in a reproduction yet, so a report does not appear at the task it answers.
 
 ## Versions
 
