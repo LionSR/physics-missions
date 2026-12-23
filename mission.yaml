@@ -52,66 +52,85 @@ tasks:
   uses:
   - syk-form-factor
   - syk-density
-- id: syk-spectrum
-  title: Spectrum and thermodynamics
-  kind: numerical
-  group: The SYK model
-  paper: arxiv/1610.03816
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Reproduce the spectral density, the level statistics and the low-temperature thermodynamics.
-    Done when: Every numerical figure is compared, at the sizes in the paper or at a stated smaller size.'
-  adds: Averages over many sets of couplings, level statistics, and thermodynamics at finite N.
 - id: syk-large-n
-  title: Large-N equations
+  title: Large-N solution and chaos
   kind: numerical
   group: The SYK model
   paper: arxiv/1604.07818
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Solve the Schwinger-Dyson equations and reproduce the two-point functions and the chaos exponent
-    for q = 4. Done when: Every numerical figure for q = 4 is compared.'
-  adds: The large-N equations in real time, and the chaos exponent from the ladder kernel.
-- id: syk-eigenvectors
-  title: Spread of the eigenvectors
-  kind: formal
-  group: The SYK model
-  paper: arxiv/2609.35024
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Prove the delocalization theorem in Lean. The proof is short and elementary. Done when: Lean
-    accepts the main theorem with no extra assumptions.'
-  adds: The Majorana matrices, the random Hamiltonian and its symmetries in Lean.
-- id: syk-mixing
-  title: Fast preparation of a thermal state
-  kind: formal
-  group: The SYK model
-  paper: arxiv/2610.05953
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Review the Lean proof on Prove2Me. Check that it is complete and that its statement matches
-    the paper. Done when: A written review that confirms the proof or identifies the gap.'
-  adds: The lemmas about thermal states that other proofs can reuse, if the licence allows it.
+  summary: 'Solve the Schwinger-Dyson equations and reproduce the two-point functions, the thermodynamics
+    and the chaos exponent for q = 4. Done when: Every numerical figure for q = 4 is compared.'
+  adds: A solver for the large-N equations in imaginary and real time, and the chaos exponent from the
+    ladder kernel.
 - id: syk-form-factor
-  title: Spectral form factor
+  title: Black holes and random matrices
   kind: numerical
   group: The SYK model
   paper: arxiv/1611.04650
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Reproduce the form factor and the late-time two-point functions for several N. Done when:
-    Every SYK figure is compared, at the sizes in the paper or at a stated smaller size.'
-  uses:
-  - syk-spectrum
-  adds: The form factor and its random-matrix prediction in each symmetry class.
-- id: syk-superconducting
-  title: Entanglement growth on superconducting qubits
+  summary: 'Reproduce the spectrum, the spectral form factor, the thermodynamics and the late-time two-point
+    functions for several N. Done when: Every SYK figure is compared, at the sizes in the paper or at
+    a stated smaller size.'
+  adds: The random Hamiltonian in each parity sector, its full spectrum, averages over the couplings,
+    and the form factor.
+- id: syk-wormhole
+  title: Wormhole dynamics on a quantum processor
   kind: experimental
   group: The SYK model
-  paper: arxiv/2503.18580
+  paper: doi/10.1038__s41586-022-05424-3
   url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Compare the measured entanglement entropy for N = 6 with the exact answer for the same couplings.
-    Done when: Every measured point has a prediction and a difference with error bars.'
+  summary: 'Compute the teleportation signal exactly from the printed Hamiltonian of 7 Majoranas. Compare
+    it with the measured one, and test each claim of the comment. The data are available from the authors
+    on request. Done when: Every measured curve and every disputed claim has a result. A correction from
+    2025 is taken into account.'
+  adds: Time evolution of two coupled copies, the teleportation protocol, and a format for measured data.
+- id: syk-global-law
+  title: Density of the energy levels
+  kind: formal
+  group: The SYK model
+  paper: arxiv/1801.10073
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Prove Theorem 1 in Lean. The density becomes a Gaussian, a q-Gaussian or a semicircle, depending
+    on q^2/N. Done when: Lean accepts the theorem for even q with no extra assumptions.'
+  adds: The Majorana matrices, the random Hamiltonian and its moments in Lean.
+- id: syk-ramp
+  title: The ramp at large N
+  kind: numerical
+  group: The SYK model
+  paper: arxiv/1806.06840
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Find the saddle point with two replicas in real time, and compare the ramp with the spectrum
+    at finite N. Done when: The numerical saddle points and the comparison with N = 34, or a stated smaller
+    N, are reproduced.'
   uses:
-  - syk-spectrum
-  adds: Entanglement entropy, and a format for measured data.
+  - syk-large-n
+  - syk-form-factor
+  adds: The large-N equations for two replicas in real time.
+- id: syk-coupled
+  title: Eternal traversable wormhole
+  kind: numerical
+  group: The SYK model
+  paper: arxiv/1804.00491
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Solve two coupled copies at large N. Reproduce the energy gap, the free energy and the phase
+    transition. Done when: Every numerical figure for q = 4 is compared, and the overlap at finite N.'
+  uses:
+  - syk-large-n
+  - syk-wormhole
+  adds: The large-N equations for coupled copies, and their phase diagram.
+- id: syk-strange-metal
+  title: A strange metal from SYK dots
+  kind: numerical
+  group: The SYK model
+  paper: arxiv/1705.00117
+  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
+  summary: 'Solve the lattice of coupled dots, and reproduce the entropy, the spectral function and the
+    resistivity. Done when: Every figure is compared.'
+  uses:
+  - syk-large-n
+  adds: Complex fermions, hopping between dots, and transport.
 - id: syk-chaos
-  title: Two-point functions and chaos at finite N
+  title: Chaos at finite N
   kind: numerical
   group: The SYK model
   paper: arxiv/2002.05725
@@ -119,9 +138,9 @@ tasks:
   summary: 'Reproduce the correlators and the chaos exponents, and compare them with the large-N equations.
     Done when: Both are compared at each temperature in the paper, with the largest N stated.'
   uses:
-  - syk-spectrum
+  - syk-form-factor
   - syk-large-n
-  adds: Time evolution at larger N, and out-of-time-order correlators.
+  adds: Time evolution without storing the Hamiltonian, and out-of-time-order correlators.
 - id: syk-trapped-ions
   title: Sparse SYK with 24 Majoranas on trapped ions
   kind: experimental
@@ -132,7 +151,7 @@ tasks:
     Every measured point has a prediction and a difference with error bars.'
   uses:
   - syk-chaos
-  - syk-superconducting
+  - syk-wormhole
   adds: The sparse model.
 - id: syk-free-energy
   title: Free energy at every temperature
@@ -143,7 +162,7 @@ tasks:
   summary: 'Prove in Lean that the free energy converges to the Schwinger-Dyson formula. Done when: Lean
     accepts the theorem for q = 4 with no extra assumptions.'
   uses:
-  - syk-eigenvectors
+  - syk-global-law
   adds: The Schwinger-Dyson equation and the free-energy limit in Lean.
 - id: syk-clt
   title: Fluctuations of the free energy at high temperature
@@ -156,19 +175,8 @@ tasks:
   uses:
   - syk-free-energy
   adds: The estimates for polynomials in the random couplings, if the licence allows it.
-- id: syk-ground-state
-  title: Ground-state energy
-  kind: formal
-  group: The SYK model
-  paper: arxiv/2607.27185
-  url: https://github.com/LionSR/physics-missions/blob/main/missions/syk.yaml
-  summary: 'Prove the ground-state energy bound in Lean. Done when: Lean accepts the main theorem with
-    no extra assumptions.'
-  uses:
-  - syk-eigenvectors
-  adds: Moments of the random Hamiltonian in Lean.
 - id: syk-density
-  title: Density of energy levels
+  title: Local density of the energy levels
   kind: formal
   group: The SYK model
   paper: arxiv/2608.03771
@@ -176,5 +184,5 @@ tasks:
   summary: 'Prove the local law for the spectrum in Lean. Done when: Lean accepts the main theorem with
     no extra assumptions.'
   uses:
-  - syk-eigenvectors
+  - syk-global-law
   adds: The resolvent and the local density of levels in Lean.

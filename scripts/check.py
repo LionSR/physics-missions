@@ -76,7 +76,7 @@ def read_missions(check, problems):
             check.paper(f"{path.stem}: foundations", item)
         for item in doc.get("reproduce") or []:
             where = f"{path.stem}: {item.get('id', 'item without id')}"
-            check.need(where, item, ["id", "title", "task", "done_when", "adds"])
+            check.need(where, item, ["id", "title", "why", "task", "done_when", "adds"])
             check.one_of(where, item, "kind", KINDS)
             check.paper(where, item)
             if item.get("id") in seen or item.get("id") in problems:

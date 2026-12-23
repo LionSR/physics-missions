@@ -60,16 +60,19 @@ reproduce:                # in order: a paper comes after the papers it uses
     paper: arxiv/2607.18998
     kind: formal          # formal (Lean), numerical or experimental
     title: Free energy at every temperature
-    uses: [syk-eigenvectors]
+    why: The first proof of the large-N thermodynamics that physicists use.
+    uses: [syk-global-law]
     task: Prove in Lean that the free energy converges to the Schwinger-Dyson formula.
     done_when: Lean accepts the theorem for q = 4 with no extra assumptions.
     adds: The Schwinger-Dyson equation and the free-energy limit in Lean.
 ```
 
+The first papers should matter to the field: widely cited, or disputed. Choose ones that use nothing else and that together give the library its basic parts. `why` says in one line why a paper is worth the work, with the source of any number.
+
 ## Library
 
-- The library starts with the basic parts of the field: one set of conventions, the model and the standard formulas, taken from lecture notes or reviews and tested against known results.
-- It has one file with the conventions and the conversion for each paper.
+- A library is a community project from the start. Anyone can add to it, and someone other than the author reviews each change.
+- It begins with one file of conventions, taken from a standard paper or lecture notes, with the conversion for each paper.
 - A reproduction starts from the library and adds what later papers need. What only one paper needs stays with that reproduction.
 - Every addition has a test, or a proof that Lean accepts, and names the paper it comes from.
 - Extend what is there before you add a second version.
