@@ -6,26 +6,18 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  # Every mission in the table of README.md follows PROTOCOL.md.
+  missions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyyaml
-      - run: python scripts/check.py
-  # Keep mission.yaml, which Delphi reads, in step with missions/ and problems/.
-  write:
-    if: github.event_name == 'push'
-    needs: check
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install pyyaml
-      - run: python scripts/check.py --write "$GITHUB_REPOSITORY"
       - run: |
-          git diff --quiet mission.yaml && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update mission.yaml" mission.yaml
-          git push
+          status=0
+          for repo in $(sed -nE 's#^\| \[[^]]*\]\(https://github.com/([A-Za-z0-9_./-]+)\).*#\1#p' README.md); do
+            echo "$repo"
+            git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$repo" "missions/$repo"
+            git -C "missions/$repo" sparse-checkout set --no-cone /mission.yaml /AGENTS.md /problems/
+            python scripts/check.py "missions/$repo" || status=1
+          done
+          exit $status

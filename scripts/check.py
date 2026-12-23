@@ -1,9 +1,7 @@
-"""Check the files here, or one reproduction, against PROTOCOL.md.
+"""Check a mission, a reproduction or a review against PROTOCOL.md.
 
-python scripts/check.py                     check missions and problems
-python scripts/check.py path/to/repo        check a reproduction (an agentic paper)
-python scripts/check.py path/to/review.md   check a review
-python scripts/check.py --write owner/name  check, then write mission.yaml, which Delphi reads
+python scripts/check.py path/to/repo        a repository with mission.yaml or reproduction.yaml
+python scripts/check.py path/to/review.md   a review
 """
 
 import re
@@ -12,9 +10,11 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
 KINDS = {"formal", "numerical", "experimental"}
+MISSION_KINDS = {"reproduction", "certification", "formalization", "benchmark", "research"}
 OUTCOMES = {"reproduced", "partial", "discrepancy", "failed"}
+# Delphi cuts longer texts.
+LENGTHS = {"summary": 360, "adds": 240, "why": 240, "covers": 240}
 REVIEW_LINES = ["model", "ai did", "verdict", "version", "evidence", "read by a person"]
 RECORD = re.compile(r"^[a-z0-9-]+/\S+$")
 PLACEHOLDER = re.compile(r"<[A-Za-z][^<>\n/]* [^<>\n]*>")
@@ -49,47 +49,64 @@ class Checker:
             self.errors.append(f"{where}: write the paper as arxiv/2004.01015, with the version in its own field")
 
 
-def read_problems(check):
-    problems = {}
-    for path in sorted((ROOT / "problems").glob("*.yaml")):
-        doc = check.load(path)
-        check.need(path.stem, doc, ["title", "statement", "target", "checked"])
-        check.one_of(path.stem, doc, "status", {"open", "partial", "solved"})
-        check.one_of(path.stem, doc, "verification", {"expert", "checker", "lean"})
-        check.need(path.stem, doc, ["uses"])
-        for reference in doc.get("references") or []:
-            check.need(f"{path.stem}: references", reference, ["title", "url", "role"])
-        problems[path.stem] = doc
-    return problems
+def read_problem(check, where, path):
+    doc = check.load(path)
+    check.need(where, doc, ["title", "statement", "target", "checked"])
+    check.one_of(where, doc, "status", {"open", "partial", "solved"})
+    check.one_of(where, doc, "verification", {"expert", "checker", "lean"})
+    for reference in doc.get("references") or []:
+        check.need(f"{where}: references", reference, ["title", "url", "role"])
+    return doc
 
 
-def read_missions(check, problems):
-    missions, seen = {}, set()
-    for path in sorted((ROOT / "missions").glob("*.yaml")):
-        doc = check.load(path)
-        check.need(path.stem, doc, ["title", "goal", "library", "reproduce"])
-        library = str(doc.get("library") or "")
-        if library and not library.startswith("https://") and not (ROOT / library).is_dir():
-            check.errors.append(f"{path.stem}: {library} does not exist")
-        for item in doc.get("foundations") or []:
-            check.need(f"{path.stem}: foundations", item, ["paper", "covers"])
-            check.paper(f"{path.stem}: foundations", item)
-        for item in doc.get("reproduce") or []:
-            where = f"{path.stem}: {item.get('id', 'item without id')}"
-            check.need(where, item, ["id", "title", "why", "task", "done_when", "adds"])
-            check.one_of(where, item, "kind", KINDS)
+def read_mission(check, folder):
+    """mission.yaml, and the files in problems/ that belong to its open problems."""
+    doc = check.load(folder / "mission.yaml")
+    check.need("mission.yaml", doc, ["title", "summary"])
+    check.one_of("mission.yaml", doc, "kind", MISSION_KINDS)
+    if len(str(doc.get("summary") or "")) > 600:
+        check.errors.append("mission.yaml: summary is longer than 600 characters")
+    if doc.get("id") and not re.fullmatch(r"[a-z0-9][a-z0-9-]*", str(doc["id"])):
+        check.errors.append("mission.yaml: write id in lower case, with digits and hyphens")
+    if doc.get("skill") and not str(doc["skill"]).startswith("https://") and not (folder / doc["skill"]).exists():
+        check.errors.append(f"mission.yaml: {doc['skill']} does not exist")
+
+    def lengths(where, item):
+        for field, limit in LENGTHS.items():
+            if len(str(item.get(field) or "")) > limit:
+                check.errors.append(f"{where}: {field} is longer than {limit} characters")
+
+    for item in doc.get("reading") or []:
+        where = f"reading: {item.get('title') or item.get('paper')}"
+        check.need(where, item, ["paper", "title", "covers"])
+        lengths(where, item)
+        if not str(item.get("paper")).startswith("https://"):
             check.paper(where, item)
-            if item.get("id") in seen or item.get("id") in problems:
-                check.errors.append(f"{where}: id is used twice")
-            check.errors += [f"{where}: uses {used}, which does not come before it" for used in item.get("uses") or [] if used not in seen]
-            seen.add(item.get("id"))
-        for problem in doc.get("problems") or []:
-            if problem not in problems and not RECORD.match(problem):
-                check.errors.append(f"{path.stem}: no problem called {problem}")
-            uses = problems.get(problem, {}).get("uses") or []
-            check.errors += [f"{problem}: uses {used}, which is not in the mission" for used in uses if used not in seen]
-        missions[path.stem] = doc
-    return missions
+
+    tasks = doc.get("tasks") or []
+    if not tasks and not doc.get("queue_file") and not doc.get("leaderboard_file"):
+        check.errors.append("mission.yaml: lists no tasks")
+    if len(tasks) > 60:
+        check.errors.append("mission.yaml: Delphi shows at most 60 tasks")
+    seen, problems = set(), folder / "problems"
+    for item in tasks:
+        name = item.get("id") or item.get("title")
+        where = f"task {name}"
+        check.need(where, item, ["title"])
+        check.one_of(where, item, "kind", KINDS | {"open problem"})
+        lengths(where, item)
+        if item.get("paper"):
+            check.paper(where, item)
+        if name in seen:
+            check.errors.append(f"{where}: id is used twice")
+        check.errors += [f"{where}: uses {used}, which does not come before it" for used in item.get("uses") or [] if used not in seen]
+        seen.add(name)
+        path = problems / f"{name}.yaml"
+        if item.get("kind") == "open problem" and path.exists():
+            problem = read_problem(check, where, path)
+            if set(problem.get("uses") or []) != set(item.get("uses") or []):
+                check.errors.append(f"{where}: uses is not the same in mission.yaml and {path.name}")
+    check.errors += [f"problems/{path.name}: not in mission.yaml" for path in sorted(problems.glob("*.yaml")) if path.stem not in seen]
 
 
 def read_ai(check, where, doc):
@@ -185,57 +202,21 @@ def read_reproduction(check, folder):
             check.errors.append(f"{where}: the claims add up to {expected}, not {entry.get('outcome')}")
 
 
-def for_delphi(repo, missions, problems):
-    """The mission.yaml that Delphi reads today: one list of tasks, grouped by mission."""
-    home = f"https://github.com/{repo}"
-    tasks = []
-    for name, mission in missions.items():
-        for key in mission.get("problems") or []:
-            if (problem := problems.get(key)) and problem["status"] != "solved":
-                tasks.append({
-                    "id": key, "title": problem["title"], "kind": "open problem", "group": mission["title"],
-                    "url": f"{home}/blob/main/problems/{key}.yaml",
-                    "summary": f"{problem['statement']} Done when: {problem['target']}", "uses": problem["uses"],
-                })
-        for item in mission.get("reproduce") or []:
-            tasks.append({
-                "id": item["id"], "title": item["title"], "kind": item["kind"], "group": mission["title"],
-                "paper": item["paper"], "url": f"{home}/blob/main/missions/{name}.yaml",
-                "summary": f"{item['task']} Done when: {item['done_when']}",
-                **({"uses": item["uses"]} if item.get("uses") else {}), "adds": item["adds"],
-            })
-    return {
-        "title": "Physics missions",
-        "kind": "research",
-        "summary": "Each mission reproduces papers, collects the shared code and proofs in a library, and uses "
-                   "the library to solve open problems. The first mission is the SYK model.",
-        "skill": "AGENTS.md",
-        "queue_url": f"{home}/tree/main/missions",
-        "protocol_url": f"{home}/blob/main/PROTOCOL.md",
-        "contribute_url": f"{home}#submit",
-        "prompt": f"Read AGENTS.md and PROTOCOL.md in {home}, pick one task from missions/ and do it. "
-                  "Ask me before you submit or publish anything.",
-        "tasks": tasks,
-    }
-
-
 def main(args):
-    check = Checker()
-    if args and args[0].endswith(".md"):
-        read_review(check, Path(args[0]))
+    if len(args) != 1:
+        sys.exit(__doc__)
+    check, path = Checker(), Path(args[0])
+    if path.suffix == ".md":
+        read_review(check, path)
         done = "The review follows the format"
-    elif args and args[0] != "--write":
-        read_reproduction(check, Path(args[0]))
-        done = "The reproduction follows the format"
+    elif (path / "mission.yaml").exists():
+        read_mission(check, path)
+        done = "The mission follows the format"
     else:
-        problems = read_problems(check)
-        missions = read_missions(check, problems)
-        done = f"{len(missions)} missions and {len(problems)} open problems are valid"
+        read_reproduction(check, path)
+        done = "The reproduction follows the format"
     if check.errors:
         sys.exit("\n".join(check.errors))
-    if args and args[0] == "--write":
-        text = yaml.safe_dump(for_delphi(args[1], missions, problems), sort_keys=False, allow_unicode=True, width=100)
-        (ROOT / "mission.yaml").write_text(f"# Written by scripts/check.py. Edit missions/ and problems/ instead.\n{text}", encoding="utf-8")
     print(done)
 
 

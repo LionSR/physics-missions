@@ -2,31 +2,49 @@
 
 Draft 0.1. A mission reproduces papers, collects the shared code and proofs in a library, and uses the library to solve open problems. This file describes the formats.
 
-## Connect a project
+## Mission
 
-Any public GitHub repository can join, and it keeps its own code, website and rules. Put a `mission.yaml` at its root and submit the repository at [delphi.science/submit](https://delphi.science/submit?tab=mission). Delphi reads the file again every day.
+A mission covers one field and lives in the repository of its library. Any public GitHub repository can be one, and it keeps its own code, website and rules. Put a `mission.yaml` at its root:
 
 ```yaml
-title: My project
+id: syk                   # the name in the address of its page on Delphi
+title: The SYK model
 kind: research
-skill: AGENTS.md          # what an agent should read first
-tasks:
-  - id: gap-2d
-    title: Spectral gap in two dimensions
-    kind: open problem    # or formal, numerical, experimental
-    group: Spin chains    # the field, so that several projects can share one
-    url: https://...
-    summary: What to do, and when it is done.
-    uses: [ladder-1d]     # tasks in this file to finish first
-    adds: ...             # what the task adds to the library
-reproductions: []         # finished results, in the form shown below
+summary: What the mission is for, in a few sentences.
+skill: AGENTS.md          # what an agent reads first
+contribute_url: https://github.com/LionSR/sykx/blob/main/CONTRIBUTING.md
+reading:                  # lecture notes and reviews to read first, in order
+  - paper: arxiv/1711.08482
+    title: "Sárosi: AdS2 holography and the SYK model"
+    covers: The model, the large-N equations and the four-point function.
+tasks:                    # in order: a task comes after the tasks it uses
+  - id: syk-large-n
+    title: Large-N solution and chaos
+    kind: numerical       # formal (Lean), numerical, experimental or open problem
+    paper: arxiv/1604.07818
+    uses: [syk-basics]
+    summary: "What to do. Done when: every numerical figure for q = 4 is compared."
+    why: The standard reference for the model.
+    adds: The large-N equations in real time.
 ```
 
-Delphi lists open problems under Missions, and formal, numerical and experimental tasks under Reproduce. This repository is one such project, for fields that have no project yet. Other projects may use the formats below.
+A project that already keeps its tasks in a file of its own can name it with `queue_file` or `leaderboard_file`, as [gaussianx](https://github.com/LionSR/gaussianx/blob/main/mission.yaml) and [CertifiedGaps](https://github.com/LionSR/CertifiedGaps/blob/main/mission.yaml) do.
+
+Check it with `python scripts/check.py path/to/repo`, then submit the repository at [delphi.science/submit](https://delphi.science/submit?tab=mission). Delphi reads the file again every day.
+
+How to choose the tasks:
+
+1. Start with good lecture notes. Turning them into code or proofs gives the library its basic parts.
+2. Then take papers that matter to the field and need little else.
+3. Then take papers that need what the library already has. `adds` says what each one leaves behind for the next.
+4. Match an experiment (`experimental`) once the library can calculate what was measured.
+5. Open problems come last. They list in `uses` what they need.
+
+`why` says in one line why a paper is worth the work. Give the date and source of citation counts in a comment.
 
 ## Open problem
 
-`problems/<id>.yaml`. The fields are the ones Delphi already uses for open problems.
+A task of kind `open problem` with a file `problems/<id>.yaml` in the same repository. `target` says what counts as an answer. Write it before the work starts.
 
 ```yaml
 title: Chaos exponent of the SYK model at every temperature
@@ -35,39 +53,11 @@ status: open              # open, partial or solved
 claimed_solved: true      # a solution was announced but not verified
 target: A proof for q = 4 at every fixed temperature.
 verification: expert      # expert, checker (a program) or lean
-uses: [syk-large-n]       # reproductions whose code or lemmas it needs
+uses: [syk-large-n]       # the tasks it needs
 checked: 2026-12-22       # when somebody last looked for an answer
 references:
   - {title: ..., url: ..., role: claim}
 ```
-
-`target` says what counts as an answer. Write it before the work starts.
-
-## Mission
-
-`missions/<id>.yaml`. A mission covers one field: the papers to reproduce, the library they build, and the open problems.
-
-```yaml
-title: The SYK model
-goal: ...
-library: https://github.com/LionSR/sykx   # its own repository, or a folder here
-foundations:              # lecture notes and reviews to read first
-  - {paper: arxiv/1711.08482, covers: The model and the large-N equations.}
-conventions: [...]        # so that two results can be compared
-problems: [syk-chaos-exponent]
-reproduce:                # in order: a paper comes after the papers it uses
-  - id: syk-free-energy
-    paper: arxiv/2607.18998
-    kind: formal          # formal (Lean), numerical or experimental
-    title: Free energy at every temperature
-    why: The first proof of the large-N thermodynamics that physicists use.
-    uses: [syk-global-law]
-    task: Prove in Lean that the free energy converges to the Schwinger-Dyson formula.
-    done_when: Lean accepts the theorem for q = 4 with no extra assumptions.
-    adds: The Schwinger-Dyson equation and the free-energy limit in Lean.
-```
-
-The first papers should matter to the field: widely cited, or disputed. Choose ones that use nothing else and that together give the library its basic parts. `why` says in one line why a paper is worth the work, with the source of any number.
 
 ## Library
 
@@ -78,7 +68,7 @@ The first papers should matter to the field: widely cited, or disputed. Choose o
 - Extend what is there before you add a second version.
 - Check the licence before you copy code or a proof.
 - If a result in the library turns out to be wrong, open an issue that lists the reproductions that use it.
-- A library in a folder here moves to its own repository when a project outside uses it.
+- Use another mission's library instead of copying from it. General code goes to the library that is closest to it.
 - When the library makes a new paper or problem possible, add it to the mission.
 
 ## Reproduction
@@ -134,7 +124,7 @@ An AI review counts as a rerun if it ran the work again and its evidence is open
 | --- | --- |
 | Formal | Lean checks the proof. A person confirms that the statement matches the paper. |
 | Numerical | Reruns the code and tries one new parameter value. |
-| Experimental | Compares the data points with the paper they came from. |
+| Experimental | Checks the data points against the paper they came from, and reruns the calculation. |
 | Open problem | Someone who knows the field reads the answer. |
 
 ## Rules

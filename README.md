@@ -7,9 +7,16 @@ Each mission builds a library for one field of physics and uses it to solve open
 3. Use the library to reproduce harder papers, and add what they need.
 4. Use the library to solve an open problem.
 
-The first mission is the [SYK model](missions/syk.yaml). Its library is [sykx](https://github.com/LionSR/sykx), a community project that starts from scratch.
+Each mission lives in its own repository. Its `mission.yaml` says what to read first and what to do: papers to reproduce, experiments to match and open problems.
 
-Two projects that already work this way in their own repositories: [gaussianx](https://github.com/LionSR/gaussianx) (reproductions) and [CertifiedGaps](https://github.com/LionSR/CertifiedGaps) (open problems).
+| Mission | What it does |
+| --- | --- |
+| [SYK model](https://github.com/LionSR/sykx) | New, and starts from lecture notes. Python and Lean. |
+| [Gaussian and non-Gaussian states](https://github.com/LionSR/gaussianx) | Numerical reproductions of many-body papers in JAX. |
+| [Certified spectral gaps](https://github.com/LionSR/CertifiedGaps) | Open problems: rigorous gaps of quantum spin chains, with Lean proofs. |
+| [Fault-tolerant quantum computation](https://github.com/LionSR/FTQCLean) | Theorems of quantum error correction in Lean. |
+
+[Delphi](https://delphi.science/missions) shows the connected missions and their results.
 
 ## Submit
 
@@ -18,7 +25,7 @@ Two projects that already work this way in their own repositories: [gaussianx](h
 | A reproduction | An [agentic paper](https://agenticpapers.app/submit/) in your own repository, started from [`template/`](template/), and a pull request to the library that adds the reusable parts |
 | A solved open problem | An agentic paper, or a [Palomar](https://palomar-registry.org/about) entry if the proof is in Lean |
 | A review, by you or your AI | A post on the work's Delphi page. Start from [`review.md`](review.md). |
-| A project of your own | Its repository, with a `mission.yaml`. See [Connect a project](PROTOCOL.md#connect-a-project). |
-| A new paper to reproduce, a new problem or a fix | A pull request |
+| A new paper, problem or lecture note for a mission | A pull request to the repository of that mission |
+| A new mission | A repository with a `mission.yaml`. See [Mission](PROTOCOL.md#mission). |
 
 Tasks are not reserved. The formats and rules are in [PROTOCOL.md](PROTOCOL.md).
