@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/problem.schema.json",
+  "title": "problems/<id>.yaml",
+  "description": "The details of a task of kind open problem. The name of the file is the id of the task.",
+  "type": "object",
+  "required": ["title", "statement", "status", "target", "verification", "checked"],
+  "additionalProperties": false,
+  "patternProperties": {"^x-": {}},
+  "properties": {
+    "title": {"type": "string", "minLength": 1},
+    "statement": {"description": "The question.", "type": "string", "minLength": 1},
+    "status": {"enum": ["open", "partial", "solved"]},
+    "claimed_solved": {"description": "A solution was announced but not verified.", "type": "boolean"},
+    "target": {"description": "What counts as an answer.", "type": "string", "minLength": 1},
+    "verification": {"description": "What decides whether an answer is right: a person who knows the field, a program, or Lean.", "enum": ["expert", "checker", "lean"]},
+    "uses": {"$ref": "mission.schema.json#/$defs/uses"},
+    "checked": {"description": "When somebody last looked for an answer, as 2026-12-22.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "evidence": {"description": "How we know the status.", "type": "string"},
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["title", "url", "role"], "additionalProperties": false, "patternProperties": {"^x-": {}},
+        "properties": {
+          "title": {"type": "string", "minLength": 1},
+          "url": {"$ref": "mission.schema.json#/$defs/link"},
+          "role": {"description": "What the reference is for, such as claim, numerics or reference.", "type": "string", "minLength": 1},
+          "year": {"type": "integer"}
+        }
+      }
+    }
+  }
+}

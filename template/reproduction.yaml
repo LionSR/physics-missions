@@ -1,6 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/reproduction.schema.json
+protocol: mission/0.2
 reproductions:
   - paper: arxiv/0000.00000     # the paper you reproduced
     version: v1
+    task: owner/repo#id         # the task of a mission that this answers, or delete the line
     kind: numerical             # formal, numerical or experimental
     outcome: partial            # reproduced, partial, discrepancy or failed
     coverage: Fig. 0

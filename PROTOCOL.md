@@ -1,13 +1,48 @@
 # Mission protocol
 
-Draft 0.1. A mission reproduces papers, collects the shared code and proofs in a library, and uses the library to solve open problems. This file describes the formats.
+Draft 0.2. A mission reproduces papers, collects the shared code and proofs in a library, and uses the library to solve open problems. This file describes the files, their addresses and how a site such as Delphi reads them.
+
+| File | What it is | Fields |
+| --- | --- | --- |
+| `mission.yaml` | What to read and what to do | [`mission.schema.json`](schema/mission.schema.json) |
+| `problems/<id>.yaml` | An open problem | [`problem.schema.json`](schema/problem.schema.json) |
+| `reproduction.yaml` | What a reproduction found | [`reproduction.schema.json`](schema/reproduction.schema.json) |
+
+The schemas are the exact definition. If the text and a schema differ, the schema is right.
+
+## Addresses
+
+Every mission and task has an address that does not depend on any site.
+
+| Address | What it names |
+| --- | --- |
+| `LionSR/sykx` | A mission: the GitHub repository with the `mission.yaml` |
+| `LionSR/sykx#syk-large-n` | A task or open problem of that mission |
+| `syk-large-n` | The same task, inside `LionSR/sykx` |
+| `arxiv/1604.07818` | A paper, without its version |
+| `doi:10.1103/PhysRevLett.70.3339` | A paper that is not on arXiv |
+
+- The `id` of a task is part of its address. Do not change it, and do not use it again for another task.
+- The `id` of a mission, such as `syk`, is only a short name for its page. Use the address in files.
+
+Files link to each other with these addresses:
+
+| Field | From | To |
+| --- | --- | --- |
+| `uses` | A task | Tasks to finish first, or the library of another mission (`LionSR/gaussianx`) |
+| `paper` | A task or a reproduction | The original paper |
+| `task` | A reproduction | The task it answers |
+| `library` | A reproduction | The pull request that adds the reusable parts |
+| `evidence` | A claim or a review | Data, code, logs or a Lean build |
 
 ## Mission
 
 A mission covers one field and lives in the repository of its library. Any public GitHub repository can be one, and it keeps its own code, website and rules. Put a `mission.yaml` at its root:
 
 ```yaml
-id: syk                   # the name in the address of its page on Delphi
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/mission.schema.json
+protocol: mission/0.2
+id: syk                   # short name for the address of its page
 title: The SYK model
 kind: research
 summary: What the mission is for, in a few sentences.
@@ -30,7 +65,7 @@ tasks:                    # in order: a task comes after the tasks it uses
 
 A project that already keeps its tasks in a file of its own can name it with `queue_file` or `leaderboard_file`, as [gaussianx](https://github.com/LionSR/gaussianx/blob/main/mission.yaml) and [CertifiedGaps](https://github.com/LionSR/CertifiedGaps/blob/main/mission.yaml) do.
 
-Check it with `python scripts/check.py path/to/repo`, then submit the repository at [delphi.science/submit](https://delphi.science/submit?tab=mission). Delphi reads the file again every day.
+The first line makes an editor complete and check the fields. Check the whole repository with `uv run scripts/check.py path/to/repo`, then submit the repository at [delphi.science/submit](https://delphi.science/submit?tab=mission). Delphi reads the file again every day.
 
 How to choose the tasks:
 
@@ -79,6 +114,7 @@ A reproduction is an agentic paper. It follows the [Agentic Publication Protocol
 reproductions:
   - paper: arxiv/2004.01015
     version: v4
+    task: owner/repo#id   # the task of a mission that this answers, if there is one
     kind: numerical
     outcome: reproduced   # reproduced, partial, discrepancy or failed
     coverage: Fig. 4
@@ -126,6 +162,35 @@ An AI review counts as a rerun if it ran the work again and its evidence is open
 | Numerical | Reruns the code and tries one new parameter value. |
 | Experimental | Checks the data points against the paper they came from, and reruns the calculation. |
 | Open problem | Someone who knows the field reads the answer. |
+
+## Index
+
+An index is a site that lists missions. [Delphi](https://delphi.science/missions) is one, and anyone can run another: everything it needs is in the public repositories.
+
+1. It reads `https://raw.githubusercontent.com/<owner>/<repo>/HEAD/mission.yaml` for each repository on its list, at least once a day.
+2. It ignores fields it does not know.
+3. It links every address in `uses` to its page, also in other missions.
+4. It shows a result as verified only if something outside the repository confirms it.
+5. If two missions want the same short name, the one listed first keeps it.
+
+An address becomes a link when it is added to `/missions/` on the index:
+
+| Page | What it shows |
+| --- | --- |
+| `/missions` | Every mission |
+| `/missions/LionSR/sykx` | One mission. It may redirect to the short name, `/missions/syk`. |
+| `/missions/LionSR/sykx#syk-large-n` | One task on that page |
+| `/missions/LionSR/sykx.txt` and `.json` | The mission as text or JSON, for agents |
+
+Today Delphi has `/missions`, pages by short name (`/missions/ftqclean`, `/missions/ftqclean.txt`), and all missions as JSON at [`/api/v1/missions`](https://delphi.science/api/v1/missions). It does not have the pages by repository yet, and it does not link `uses` to other missions.
+
+## Versions
+
+- `protocol: mission/0.2` says which version a file follows. A file without it follows 0.1.
+- Your own fields start with `x-`. The check reports any other unknown field, because it is usually a typing error.
+- Until 1.0 the format can change, and the changes are listed here. After that, a version 1.x only adds fields. A change that breaks old files needs 2.0.
+
+Changes in 0.2: schemas, addresses, `uses` for other missions, `task` in a reproduction, `protocol`, and `x-` fields. The four missions listed in the README needed no change.
 
 ## Rules
 

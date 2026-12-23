@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/reproduction.schema.json",
+  "title": "reproduction.yaml",
+  "description": "What a reproduction found. It is at the root of the repository of an agentic paper.",
+  "type": "object",
+  "required": ["reproductions"],
+  "additionalProperties": false,
+  "patternProperties": {"^x-": {}},
+  "properties": {
+    "protocol": {"$ref": "mission.schema.json#/$defs/protocol"},
+    "reproductions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reproduction"}}
+  },
+  "$defs": {
+    "outcome": {"enum": ["reproduced", "partial", "discrepancy", "failed"]},
+    "reproduction": {
+      "type": "object", "required": ["paper", "version", "kind", "outcome", "coverage", "library", "ai", "claims"],
+      "additionalProperties": false, "patternProperties": {"^x-": {}},
+      "properties": {
+        "paper": {"$ref": "mission.schema.json#/$defs/paper"},
+        "version": {"description": "The version of the paper, such as v4.", "type": "string", "minLength": 1},
+        "task": {"description": "The task of a mission that this work answers.", "$ref": "mission.schema.json#/$defs/taskAddress"},
+        "kind": {"enum": ["formal", "numerical", "experimental"]},
+        "outcome": {"$ref": "#/$defs/outcome"},
+        "coverage": {"description": "The figures, tables or theorems that were tried.", "type": "string", "minLength": 1},
+        "library": {
+          "description": "The pull request that adds the reusable parts, or none.",
+          "anyOf": [{"const": "none"}, {"$ref": "mission.schema.json#/$defs/link"}]
+        },
+        "compute": {"type": "string"},
+        "runtime": {"type": "string"},
+        "ai": {
+          "description": "Every AI that was used, or none.",
+          "anyOf": [
+            {"const": "none"},
+            {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "required": ["model", "agent", "did"], "additionalProperties": false, "patternProperties": {"^x-": {}},
+                "properties": {
+                  "model": {"description": "Exact name and version.", "type": "string", "pattern": "[0-9]"},
+                  "agent": {"description": "The program it ran in.", "type": "string", "minLength": 1},
+                  "did": {"type": "string", "minLength": 1}
+                }
+              }
+            }
+          ]
+        },
+        "claims": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["target", "outcome", "evidence"], "additionalProperties": false, "patternProperties": {"^x-": {}},
+            "properties": {
+              "target": {"description": "One figure, table or theorem.", "type": "string", "minLength": 1},
+              "outcome": {"$ref": "#/$defs/outcome"},
+              "evidence": {"description": "A path in the repository or a link.", "type": "string", "minLength": 1},
+              "limits": {"description": "What was not checked or does not agree. Required unless the outcome is reproduced.", "type": "string", "minLength": 1}
+            },
+            "if": {"properties": {"outcome": {"const": "reproduced"}}},
+            "else": {"required": ["limits"]}
+          }
+        }
+      }
+    }
+  }
+}

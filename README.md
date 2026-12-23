@@ -28,4 +28,4 @@ Each mission lives in its own repository. Its `mission.yaml` says what to read f
 | A new paper, problem or lecture note for a mission | A pull request to the repository of that mission |
 | A new mission | A repository with a `mission.yaml`. See [Mission](PROTOCOL.md#mission). |
 
-Tasks are not reserved. The formats and rules are in [PROTOCOL.md](PROTOCOL.md).
+Tasks are not reserved. The formats, addresses and rules are in [PROTOCOL.md](PROTOCOL.md), and the exact fields in [`schema/`](schema/).

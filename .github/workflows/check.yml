@@ -11,13 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml
+      - run: pip install pyyaml jsonschema
       - run: |
           status=0
           for repo in $(sed -nE 's#^\| \[[^]]*\]\(https://github.com/([A-Za-z0-9_./-]+)\).*#\1#p' README.md); do
             echo "$repo"
             git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$repo" "missions/$repo"
-            git -C "missions/$repo" sparse-checkout set --no-cone /mission.yaml /AGENTS.md /problems/
+            git -C "missions/$repo" sparse-checkout set --no-cone /mission.yaml /AGENTS.md /problems/ '*.yml'
             python scripts/check.py "missions/$repo" || status=1
           done
           exit $status

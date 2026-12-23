@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/mission.schema.json",
+  "title": "mission.yaml",
+  "description": "What to read first and what to do in one field of physics. It is at the root of the repository of the library.",
+  "type": "object",
+  "required": ["title", "kind", "summary"],
+  "anyOf": [{"required": ["tasks"]}, {"required": ["queue_file"]}, {"required": ["leaderboard_file"]}],
+  "additionalProperties": false,
+  "patternProperties": {"^x-": {}},
+  "properties": {
+    "protocol": {"$ref": "#/$defs/protocol"},
+    "id": {
+      "description": "Short name for the page of the mission, in lower case with digits and hyphens. Some names, such as formal, are pages of Delphi. Without it, an index uses the name of the repository.",
+      "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 60,
+      "not": {"enum": ["reproductions", "discrepancies", "formal", "experimental", "reproduction", "certification", "formalization", "benchmark", "research"]}
+    },
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "kind": {"enum": ["research", "reproduction", "formalization", "certification", "benchmark"]},
+    "summary": {"description": "What the mission is for.", "type": "string", "minLength": 1, "maxLength": 600},
+    "skill": {"description": "The file an agent reads first: a path in the repository or a link.", "type": "string", "maxLength": 240},
+    "prompt": {"description": "A prompt that people can copy to their agent.", "type": "string", "maxLength": 1600},
+    "queue_url": {"description": "The full list of tasks.", "$ref": "#/$defs/link"},
+    "protocol_url": {"description": "The rules of the mission.", "$ref": "#/$defs/link"},
+    "contribute_url": {"description": "How to submit work.", "$ref": "#/$defs/link"},
+    "forum_topic": {"description": "The number of the topic about the mission on the Delphi forum.", "type": "integer", "minimum": 1},
+    "queue_file": {"description": "A file that already lists the tasks, in the format of gaussianx.", "type": "string"},
+    "leaderboard_file": {"description": "A file that already lists the open targets, in the format of CertifiedGaps.", "type": "string"},
+    "reading": {"description": "Lecture notes and reviews, in the order to read them.", "type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/reading"}},
+    "tasks": {"description": "In order: a task comes after the tasks it uses.", "type": "array", "minItems": 1, "maxItems": 60, "items": {"$ref": "#/$defs/task"}},
+    "stats": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"open_tasks": {"description": "Number of open tasks, if there are more than the file lists.", "type": "integer", "minimum": 0}}
+    }
+  },
+  "$defs": {
+    "protocol": {"description": "The version of PROTOCOL.md that the file follows, such as mission/0.2.", "type": "string", "pattern": "^mission/[0-9]+\\.[0-9]+$"},
+    "link": {"type": "string", "pattern": "^https://\\S+$", "maxLength": 400},
+    "paper": {
+      "description": "A paper, such as arxiv/2004.01015 without the version, or doi:10.1103/PhysRevLett.70.3339. Also the id of another record on Delphi.",
+      "type": "string", "pattern": "^([a-z0-9-]+/|doi:10\\.)\\S+$", "maxLength": 160,
+      "not": {"pattern": "^arxiv/.*v[0-9]+$"}
+    },
+    "taskId": {"description": "Lower case, digits and hyphens.", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 120},
+    "missionAddress": {
+      "description": "The address of a mission, such as LionSR/gaussianx.",
+      "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", "maxLength": 140
+    },
+    "taskAddress": {
+      "description": "The address of a task, such as LionSR/sykx#syk-large-n.",
+      "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+#[A-Za-z0-9._-]+$", "maxLength": 260
+    },
+    "uses": {
+      "description": "What to finish first: a task of this mission, a task of another one (LionSR/sykx#syk-large-n), or the library of another one (LionSR/gaussianx).",
+      "type": "array", "maxItems": 20, "uniqueItems": true,
+      "items": {"anyOf": [{"$ref": "#/$defs/taskId"}, {"$ref": "#/$defs/taskAddress"}, {"$ref": "#/$defs/missionAddress"}]}
+    },
+    "reading": {
+      "type": "object", "required": ["paper", "title", "covers"], "additionalProperties": false, "patternProperties": {"^x-": {}},
+      "properties": {
+        "paper": {"anyOf": [{"$ref": "#/$defs/paper"}, {"$ref": "#/$defs/link"}]},
+        "title": {"type": "string", "minLength": 1, "maxLength": 200},
+        "covers": {"type": "string", "minLength": 1, "maxLength": 240}
+      }
+    },
+    "task": {
+      "type": "object", "required": ["id", "title", "kind"], "additionalProperties": false, "patternProperties": {"^x-": {}},
+      "properties": {
+        "id": {"description": "Part of the address of the task. It never changes and is never used for another task.", "$ref": "#/$defs/taskId"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 180},
+        "kind": {"enum": ["formal", "numerical", "experimental", "open problem"]},
+        "paper": {"$ref": "#/$defs/paper"},
+        "group": {"description": "A heading for tasks on the same topic.", "type": "string", "maxLength": 80},
+        "url": {"$ref": "#/$defs/link"},
+        "summary": {"description": "What to do, and when it is done.", "type": "string", "maxLength": 360},
+        "why": {"description": "Why it is worth the work.", "type": "string", "maxLength": 240},
+        "uses": {"$ref": "#/$defs/uses"},
+        "adds": {"description": "What it adds to the library.", "type": "string", "maxLength": 240}
+      }
+    }
+  }
+}
