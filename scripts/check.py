@@ -134,6 +134,17 @@ def read_mission(check, folder):
             elif used not in seen:
                 check.errors.append(f"{where}: uses {used}, which does not come before it")
         seen.add(name)
+        answered = set()
+        for answer in item.get("answers") or []:
+            report = answer["report"]
+            place = f"{where}: the answer to {report}"
+            if (report.lower(), answer.get("version")) in answered:
+                check.errors.append(f"{place} is there twice")
+            answered.add((report.lower(), answer.get("version")))
+            if not report.startswith("https://") and not answer.get("version"):
+                check.errors.append(f"{place}: missing version")
+            if answer["answer"] == "not accepted" and answer.get("left"):
+                check.errors.append(f"{place}: left is only for an accepted report")
         path = problems / f"{name}.yaml"
         if item["kind"] == "open problem" and path.exists():
             problem = check.load(path, "problem", f"problems/{path.name}")
@@ -194,19 +205,19 @@ def read_reproduction(check, folder):
             check.errors.append(f"{path.relative_to(folder)}: replace the text in <angle brackets>")
 
     doc = check.load(folder / "reproduction.yaml", "reproduction", "reproduction.yaml")
-    for entry in doc["reproductions"] if doc else []:
-        where = f"reproduction.yaml: {entry['paper']}"
-        if meta.get("arxiv_id") and str(meta["arxiv_id"]) in entry["paper"]:
+    for entry in [*(doc.get("reproductions") or []), *(doc.get("solutions") or [])] if doc else []:
+        where = f"reproduction.yaml: {entry.get('paper') or entry['task']}"
+        if meta.get("arxiv_id") and str(meta["arxiv_id"]) in entry.get("paper", ""):
             check.errors.append("AGENTS.md: arxiv_id is the original paper's. Leave it out.")
         if entry.get("task"):
             check.link(where, entry["task"])
-        if entry["kind"] != "formal":
+        if entry.get("kind", "formal") != "formal":
             check.errors += [f"missing {name}" for name in CODE_FILES if not (folder / name).exists()]
         for claim in entry["claims"]:
             evidence = claim["evidence"].split("#")[0]
             if not evidence.startswith("https://") and not (folder / evidence).exists():
                 check.errors.append(f"{where}: {claim['target']}: {evidence} does not exist")
-        if entry["outcome"] != (expected := overall({claim["outcome"] for claim in entry["claims"]})):
+        if "paper" in entry and entry["outcome"] != (expected := overall({claim["outcome"] for claim in entry["claims"]})):
             check.errors.append(f"{where}: the claims add up to {expected}, not {entry['outcome']}")
 
 

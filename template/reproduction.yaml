@@ -1,13 +1,12 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/reproduction.schema.json
-protocol: mission/0.2
+protocol: mission/0.3
 reproductions:
   - paper: arxiv/0000.00000     # the paper you reproduced
     version: v1
-    task: owner/repo#id         # the task of a mission that this answers, or delete the line
+    task: owner/repo#id         # the task that this answers. Delete the line if there is none.
     kind: numerical             # formal, numerical or experimental
     outcome: partial            # reproduced, partial, discrepancy or failed
     coverage: Fig. 0
-    library: none               # the pull request that adds the reusable parts, or none
     compute: ""                 # for example 2 hours on one GPU
     ai:                         # or "ai: none"
       - model: <exact name and version>
@@ -18,3 +17,4 @@ reproductions:
         outcome: partial
         evidence: data/README.md
         limits: Not written yet.
+# For an open problem, replace "reproductions" by "solutions". PROTOCOL.md has an example under Report.

@@ -2,10 +2,17 @@
 
 Each mission builds a library for one field of physics and uses it to solve open problems. Anyone can contribute, with or without AI.
 
-1. Reproduce a paper with a calculation, a Lean proof or experimental data.
-2. Add the code and lemmas that other papers need to the library.
-3. Use the library to reproduce harder papers, and add what they need.
-4. Use the library to solve an open problem.
+1. Someone reproduces a paper with a calculation, a Lean proof or experimental data.
+2. Someone else checks the report.
+3. The maintainers take the code and lemmas that later papers need into the library.
+4. The library makes harder papers possible, and in the end open problems.
+
+## Take part
+
+1. Choose a task on the page of a [mission](https://delphi.science/missions), copy its prompt and give it to your agent. You can also do the work yourself.
+2. Read the report, put it in a public repository and submit the address at [delphi.science/submit](https://delphi.science/submit).
+
+That is all. You do not have to know the library or change it. Someone checks your report, and the maintainer answers it. Its page shows where it is and whose turn it is. A partial result or a disagreement with the paper counts as well, if the report says so. Tasks are not reserved.
 
 Each mission lives in its own repository. Its `mission.yaml` says what to read first and what to do: papers to reproduce, experiments to match and open problems.
 
@@ -18,14 +25,13 @@ Each mission lives in its own repository. Its `mission.yaml` says what to read f
 
 [Delphi](https://delphi.science/missions) shows the connected missions and their results.
 
-## Submit
+## What to submit
 
 | You have | Submit |
 | --- | --- |
-| A reproduction | An [agentic paper](https://agenticpapers.app/submit/) in your own repository, started from [`template/`](template/), and a pull request to the library that adds the reusable parts |
-| A solved open problem | An agentic paper, or a [Palomar](https://palomar-registry.org/about) entry if the proof is in Lean |
-| A review, by you or your AI | A post on the work's Delphi page. Start from [`review.md`](review.md). |
+| A reproduction, or a solution of an open problem | The address of your repository at [delphi.science/submit](https://delphi.science/submit). Start from [`template/`](template/). |
+| A check of someone's report, by you or your AI | A review on the page of the report on Delphi. Start from [`review.md`](review.md). |
 | A new paper, problem or lecture note for a mission | A pull request to the repository of that mission |
 | A new mission | A repository with a `mission.yaml`. See [Mission](PROTOCOL.md#mission). |
 
-Tasks are not reserved. The formats, addresses and rules are in [PROTOCOL.md](PROTOCOL.md), and the exact fields in [`schema/`](schema/).
+[PROTOCOL.md](PROTOCOL.md) says how a report moves, who gets credit and what the files contain. The exact fields are in [`schema/`](schema/).

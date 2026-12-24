@@ -19,7 +19,7 @@
     "kind": {"enum": ["research", "reproduction", "formalization", "certification", "benchmark"]},
     "summary": {"description": "What the mission is for.", "type": "string", "minLength": 1, "maxLength": 600},
     "skill": {"description": "The file an agent reads first: a path in the repository or a link.", "type": "string", "maxLength": 240},
-    "prompt": {"description": "A prompt that people can copy to their agent.", "type": "string", "maxLength": 1600},
+    "prompt": {"description": "Not needed: an index writes the prompt for each task. It is used only for a mission without tasks.", "type": "string", "maxLength": 1600},
     "queue_url": {"description": "The full list of tasks.", "$ref": "#/$defs/link"},
     "protocol_url": {"description": "The rules of the mission.", "$ref": "#/$defs/link"},
     "contribute_url": {"description": "How to submit work.", "$ref": "#/$defs/link"},
@@ -34,7 +34,7 @@
     }
   },
   "$defs": {
-    "protocol": {"description": "The version of PROTOCOL.md that the file follows, such as mission/0.2.", "type": "string", "pattern": "^mission/[0-9]+\\.[0-9]+$"},
+    "protocol": {"description": "The version of PROTOCOL.md that the file follows, such as mission/0.3.", "type": "string", "pattern": "^mission/[0-9]+\\.[0-9]+$"},
     "link": {"type": "string", "pattern": "^https://\\S+$", "maxLength": 400},
     "paper": {
       "description": "A paper, such as arxiv/2004.01015 without the version, or doi:10.1103/PhysRevLett.70.3339. Also the id of another record on Delphi.",
@@ -72,11 +72,35 @@
         "paper": {"$ref": "#/$defs/paper"},
         "group": {"description": "A heading for tasks on the same topic.", "type": "string", "maxLength": 80},
         "url": {"$ref": "#/$defs/link"},
-        "summary": {"description": "What to do, and when it is done.", "type": "string", "maxLength": 360},
+        "summary": {"description": "What to do.", "type": "string", "maxLength": 360},
+        "done_when": {"description": "What a complete report contains, such as the figures to compare and how closely.", "type": "string", "maxLength": 360},
+        "missing": {"description": "What the paper does not say and the contributor has to decide, or where to find it.", "type": "string", "maxLength": 360},
+        "size": {"description": "small: a few hours on a laptop. medium: a few days, or one workstation or GPU. large: weeks, or a cluster.", "enum": ["small", "medium", "large"]},
         "why": {"description": "Why it is worth the work.", "type": "string", "maxLength": 240},
         "uses": {"$ref": "#/$defs/uses"},
-        "adds": {"description": "What it adds to the library.", "type": "string", "maxLength": 240}
+        "adds": {"description": "What it adds to the library.", "type": "string", "maxLength": 240},
+        "answers": {"description": "The answer of the maintainer to each report. The task is done when one of them is accepted and leaves nothing open.", "type": "array", "maxItems": 40, "items": {"$ref": "#/$defs/answer"}}
       }
+    },
+    "answer": {
+      "type": "object", "required": ["report", "answer"], "additionalProperties": false, "patternProperties": {"^x-": {}},
+      "properties": {
+        "report": {
+          "description": "The repository of the report, such as octocat/syk-large-n. For work done in the library itself, a link to it.",
+          "anyOf": [{"$ref": "#/$defs/missionAddress"}, {"$ref": "#/$defs/link"}]
+        },
+        "version": {"description": "The version of the report that was checked. A later version is a new report if this one was not accepted.", "type": "string", "minLength": 1, "maxLength": 40},
+        "answer": {
+          "description": "added: its reusable parts are in the library. already there: the library had them. this paper only: accepted, and no later task needs its code. not accepted: the check failed, or it answers another question.",
+          "enum": ["added", "already there", "this paper only", "not accepted"]
+        },
+        "library": {"description": "The pull request or commit that added the parts, or the place where they already were.", "$ref": "#/$defs/link"},
+        "note": {"description": "The reason, in one or two sentences.", "type": "string", "minLength": 1, "maxLength": 240},
+        "left": {"description": "What the task still needs, if an accepted report does not finish it. The task then stays open.", "type": "string", "minLength": 1, "maxLength": 240}
+      },
+      "if": {"properties": {"answer": {"enum": ["added", "already there"]}}},
+      "then": {"required": ["library"]},
+      "else": {"required": ["note"]}
     }
   }
 }

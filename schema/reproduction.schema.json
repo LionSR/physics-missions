@@ -2,19 +2,58 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/LionSR/physics-missions/main/schema/reproduction.schema.json",
   "title": "reproduction.yaml",
-  "description": "What a reproduction found. It is at the root of the repository of an agentic paper.",
+  "description": "What a report found: reproductions of papers, solutions of open problems, or both. It is at the root of the repository of an agentic paper.",
   "type": "object",
-  "required": ["reproductions"],
+  "anyOf": [{"required": ["reproductions"]}, {"required": ["solutions"]}],
   "additionalProperties": false,
   "patternProperties": {"^x-": {}},
   "properties": {
     "protocol": {"$ref": "mission.schema.json#/$defs/protocol"},
-    "reproductions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reproduction"}}
+    "reproductions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reproduction"}},
+    "solutions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/solution"}}
   },
   "$defs": {
     "outcome": {"enum": ["reproduced", "partial", "discrepancy", "failed"]},
+    "ai": {
+      "description": "Every AI that was used, or none.",
+      "anyOf": [
+        {"const": "none"},
+        {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["model", "agent", "did"], "additionalProperties": false, "patternProperties": {"^x-": {}},
+            "properties": {
+              "model": {"description": "Exact name and version.", "type": "string", "pattern": "[0-9]"},
+              "agent": {"description": "The program it ran in.", "type": "string", "minLength": 1},
+              "did": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      ]
+    },
+    "solution": {
+      "type": "object", "required": ["task", "outcome", "answer", "ai", "claims"],
+      "additionalProperties": false, "patternProperties": {"^x-": {}},
+      "properties": {
+        "task": {"description": "The open problem of a mission.", "$ref": "mission.schema.json#/$defs/taskAddress"},
+        "outcome": {"description": "solved: it meets the target of the problem. partial: it proves or computes a part.", "enum": ["solved", "partial"]},
+        "answer": {"description": "The result, in one or two sentences.", "type": "string", "minLength": 1, "maxLength": 360},
+        "ai": {"$ref": "#/$defs/ai"},
+        "claims": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["target", "evidence"], "additionalProperties": false, "patternProperties": {"^x-": {}},
+            "properties": {
+              "target": {"description": "One theorem, bound or number.", "type": "string", "minLength": 1},
+              "evidence": {"description": "A path in the repository or a link, for example to a Lean build or a Palomar entry.", "type": "string", "minLength": 1},
+              "limits": {"description": "What was not checked or is assumed.", "type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
     "reproduction": {
-      "type": "object", "required": ["paper", "version", "kind", "outcome", "coverage", "library", "ai", "claims"],
+      "type": "object", "required": ["paper", "version", "kind", "outcome", "coverage", "ai", "claims"],
       "additionalProperties": false, "patternProperties": {"^x-": {}},
       "properties": {
         "paper": {"$ref": "mission.schema.json#/$defs/paper"},
@@ -24,28 +63,12 @@
         "outcome": {"$ref": "#/$defs/outcome"},
         "coverage": {"description": "The figures, tables or theorems that were tried.", "type": "string", "minLength": 1},
         "library": {
-          "description": "The pull request that adds the reusable parts, or none.",
+          "description": "A pull request to the library, if you made one. The maintainers add what the library needs, so you do not have to.",
           "anyOf": [{"const": "none"}, {"$ref": "mission.schema.json#/$defs/link"}]
         },
         "compute": {"type": "string"},
         "runtime": {"type": "string"},
-        "ai": {
-          "description": "Every AI that was used, or none.",
-          "anyOf": [
-            {"const": "none"},
-            {
-              "type": "array", "minItems": 1,
-              "items": {
-                "type": "object", "required": ["model", "agent", "did"], "additionalProperties": false, "patternProperties": {"^x-": {}},
-                "properties": {
-                  "model": {"description": "Exact name and version.", "type": "string", "pattern": "[0-9]"},
-                  "agent": {"description": "The program it ran in.", "type": "string", "minLength": 1},
-                  "did": {"type": "string", "minLength": 1}
-                }
-              }
-            }
-          ]
-        },
+        "ai": {"$ref": "#/$defs/ai"},
         "claims": {
           "type": "array", "minItems": 1,
           "items": {

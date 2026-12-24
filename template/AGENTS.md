@@ -6,12 +6,12 @@ authors:                        # the people who did the reproduction
   - name: "<your name>"
     affiliation: "<institution or independent>"
 paper_format: "markdown"
-version: "1.0.0"
+version: "1.0.0"                # raise it when you change the report
 domain: "<field>"
 tags: ["reproduction"]
 app_extensions:
   - id: "github.com/LionSR/physics-missions/reproduction"
-    version: "0.1"
+    version: "0.3"
     source: "https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md"
     required: false
 ---
