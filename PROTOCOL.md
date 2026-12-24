@@ -178,9 +178,11 @@ references:
 ### Credit
 
 - A report is published under the name of the people who wrote it, and stays in their repository.
-- Code or a proof taken from a report names the report where it is used and in the commit.
+- Code or a proof taken from a report names the report where it is used and in the commit. The commit also has a `Co-authored-by` line for each author of the report who wants one, with the address that they give for it.
 - One accepted report, or one substantial review that the maintainer used, makes someone an author of the next version of the library. The library lists its authors in `CITATION.cff`.
 - Authors are people. An AI is named with its version and what it did.
+
+<a id="reproduction"></a>
 
 ## Report
 
