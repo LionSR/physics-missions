@@ -137,7 +137,7 @@ The maintainer answers a report under its task:
 | `this paper only` | The report is accepted, and no later task needs its code | `note`: the reason |
 | `not accepted` | The check failed, or the report answers another question | `note`: the reason |
 
-`left` says what the task still needs if an accepted report does not finish it. The task then stays open. If a report was not accepted, a later version of it is a new report and gets a new answer.
+`left` says what the task still needs if an accepted report does not finish it. The task then stays open. If a report was not accepted or left something open, a later version of it is a new report and gets a new answer.
 
 For work done in the library itself, `report` is a link to it.
 

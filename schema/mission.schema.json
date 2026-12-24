@@ -89,7 +89,7 @@
           "description": "The repository of the report, such as octocat/syk-large-n. For work done in the library itself, a link to it.",
           "anyOf": [{"$ref": "#/$defs/missionAddress"}, {"$ref": "#/$defs/link"}]
         },
-        "version": {"description": "The version of the report that was checked. A later version is a new report if this one was not accepted.", "type": "string", "minLength": 1, "maxLength": 40},
+        "version": {"description": "The version of the report that was checked. A later version is a new report if this one was not accepted or left something open.", "type": "string", "minLength": 1, "maxLength": 40},
         "answer": {
           "description": "added: its reusable parts are in the library. already there: the library had them. this paper only: accepted, and no later task needs its code. not accepted: the check failed, or it answers another question.",
           "enum": ["added", "already there", "this paper only", "not accepted"]
